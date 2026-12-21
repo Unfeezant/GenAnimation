@@ -1,0 +1,149 @@
+{
+  "schema_version": "1.0",
+  "style_profile": "tholu_bommalata_shadow_puppet",
+  "aspect_ratio": "9:16 (1080x1920 @ 30fps)",
+  "characters": {
+    "hanuman": {
+      "function": "_draw_hanuman",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#D8A53A (gold)", "#A93722 (vermilion dhoti)"],
+      "props": ["ribbed gada (mace)", "7-segment articulated swaying tail", "3-tier mukut"],
+      "voice": {"name": "hi-IN-MadhurNeural", "pitch": "-9Hz", "rate": "+3%", "gender": "male"},
+      "used_in": ["ep002_shadow_puppet_demo"]
+    },
+    "rama": {
+      "function": "_draw_rama",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#5A8F6B (jade green)", "#A93722 (vermilion dhoti)"],
+      "props": ["Kodanda bow", "spiked solar halo (prabhavali)", "3-tier mukut"],
+      "voice": {"name": "hi-IN-MadhurNeural", "pitch": "+4Hz", "rate": "+4%", "gender": "male"},
+      "used_in": ["ep002_shadow_puppet_demo"]
+    },
+    "vasuki": {
+      "function": "_draw_vasuki",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#4A8660 (naga green)", "#E0D6AE (cream hood markings)"],
+      "props": ["7 swaying serpent hoods", "coiled tail base", "3-tier mukut"],
+      "voice": {"name": "hi-IN-MadhurNeural", "pitch": "-16Hz", "rate": "+0%", "gender": "male", "eq": "cavern_echo"},
+      "used_in": ["ep002_shadow_puppet_demo", "sm_part01_the_plan (on Mandara)", "sm_part02_kurma_and_vasuki"]
+    },
+    "indra": {
+      "function": "_draw_indra_puppet",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#E0B24C (golden skin)", "#264276 (royal blue dhoti)"],
+      "props": ["diamond-tipped Vajra thunderbolt", "tilak", "overlapping forearm lag", "control rods"],
+      "voice": {"name": "hi-IN-MadhurNeural", "pitch": "+5Hz", "rate": "+13%", "gender": "male"},
+      "used_in": ["sm_part01_the_plan", "sm_part02_kurma_and_vasuki"]
+    },
+    "vishnu": {
+      "function": "_draw_vishnu_figure",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#3E7298 (blue-jade)", "#F2CA66 (gold halo)"],
+      "props": ["4 articulated arms", "spinning Sudarshan Chakra", "Shankha (conch)", "lotus throne", "centered prabhavali halo", "tilak & earrings"],
+      "voice": {"name": "hi-IN-MadhurNeural", "pitch": "-10Hz", "rate": "+11% to +12%", "gender": "male", "eq": "soft_echo"},
+      "used_in": ["sm_part01_the_plan", "sm_part02_kurma_and_vasuki"]
+    },
+    "asura": {
+      "function": "_draw_asura_puppet",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#5C2A2E (crimson-charcoal skin)", "#30141A (dark dhoti)", "#F2CA66 (golden horns)"],
+      "props": ["curved golden horns", "3-tier mukut", "overlapping pulling arms", "speaking mouth"],
+      "voice": {"name": "hi-IN-MadhurNeural", "pitch": "-14Hz", "rate": "+13%", "gender": "male", "eq": "low_heavy"},
+      "used_in": ["sm_part02_kurma_and_vasuki"]
+    },
+    "kurma": {
+      "function": "_draw_kurma_avatar",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#F2CA66 (golden shell)", "#A93722 (vermilion shell plates)", "#BA842A (ochre flippers)"],
+      "props": ["patterned carapace shell", "rhythmic swimming flippers", "golden backlight glow"],
+      "voice": {"name": "non-speaking divine avatar"},
+      "used_in": ["sm_part02_kurma_and_vasuki"]
+    },
+    "durvasa": {
+      "function": "_draw_durvasa_puppet",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#C48A5C (skin)", "#D66C20 (saffron dhoti)", "#FFF4DC (white beard/tilak)"],
+      "props": ["matted jata hair", "rudraksha garland", "glowing curse staff (danda)", "vibhuti tilak"],
+      "voice": {"name": "hi-IN-MadhurNeural", "pitch": "-13Hz", "rate": "+12%", "gender": "male", "eq": "sage_echo"},
+      "used_in": ["sm_part01_the_plan"]
+    },
+    "shiva": {
+      "function": "_draw_shiva_puppet",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#9CBAD4 (ash-blue skin)", "#CC862A (tiger-skin dhoti)", "#2A76E8 (Neelkanth blue throat)"],
+      "props": ["matted jata with crescent moon", "trishul (trident)", "third eye", "rudraksha mala", "glowing blue Neelkanth throat toggle"],
+      "voice": {"name": "hi-IN-MadhurNeural", "pitch": "-15Hz", "rate": "+11%", "gender": "male", "eq": "himalayan_echo"},
+      "used_in": ["sm_part03_halahala"]
+    },
+    "parvati": {
+      "function": "_draw_parvati_puppet",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#E8BC80 (warm skin)", "#BC2A30 (crimson-gold saree)"],
+      "props": ["ornate gold crown", "crimson bindi", "reaching arm pose"],
+      "voice": {"name": "hi-IN-SwaraNeural", "pitch": "+0Hz", "rate": "+11%", "gender": "female", "eq": "warm_clear"},
+      "used_in": ["sm_part03_halahala"]
+    },
+    "lakshmi": {
+      "function": "_draw_lakshmi_puppet",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#F2C892 (golden skin)", "#CC2E48 (crimson-gold saree)", "#EE80A4 (pink lotus)"],
+      "props": ["blooming pink lotus throne", "4 arms holding lotuses", "golden mukut"],
+      "voice": {"name": "hi-IN-SwaraNeural", "pitch": "+0Hz", "rate": "+11%", "gender": "female", "eq": "warm_clear"},
+      "used_in": ["sm_part04_amrita_finale"]
+    },
+    "dhanvantari": {
+      "function": "_draw_dhanvantari_puppet",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#529488 (teal-jade skin)", "#E0A230 (golden dhoti)"],
+      "props": ["cradled glowing Amrita Kalash", "golden mukut"],
+      "voice": {"name": "hi-IN-MadhurNeural", "pitch": "-8Hz", "rate": "+12%", "gender": "male"},
+      "used_in": ["sm_part04_amrita_finale"]
+    },
+    "mohini": {
+      "function": "_draw_mohini_puppet",
+      "file": "src/studio/adapters/animation/shadow_puppet.py",
+      "palette": ["#EEC694 (warm skin)", "#803092 (royal purple-gold silk)"],
+      "props": ["graceful dance tilt", "Amrita Kalash in hand", "golden mukut"],
+      "voice": {"name": "hi-IN-SwaraNeural", "pitch": "+2Hz", "rate": "+11%", "gender": "female", "eq": "warm_clear"},
+      "used_in": ["sm_part04_amrita_finale"]
+    }
+  },
+  "stages": {
+    "darbar": {"builder": "_build_darbar_bg", "description": "Ayodhya backlit temple arch court with pillars & standing diyas"},
+    "crack_fall": {"builder": "_build_darbar_bg", "description": "Darbar court with falling glowing ring & opening emerald floor crack"},
+    "patala_leap": {"builder": "_build_patala_bg", "description": "Emerald underground cavern with ceiling stalactites & glowing fissure"},
+    "patala_vasuki": {"builder": "_build_patala_bg(with_serpents=True)", "description": "Patala cavern framed by twin coiled giant serpents & hanging gems"},
+    "ocean_dark": {"builder": "_build_darbar_bg", "description": "Fading Indraloka temple arch with dimming sun & Indra rig"},
+    "sm1_durvasa": {"builder": "_build_darbar_bg", "description": "Sage Durvasa & Indra with discarded glowing divine garland"},
+    "ocean_storm": {"builder": "_build_storm_asura_bg", "description": "Crimson storm sky, lightning slash & dark temple ruin silhouettes"},
+    "ocean_vishnu": {"builder": "_build_ocean_bg", "description": "Cosmic indigo Ocean of Milk (Kshira Sagara) with layered waves"},
+    "ocean_amrita": {"builder": "_build_amrita_vision_bg", "description": "Radiant golden sunburst stage with rotating halo & Amrita Kalash"},
+    "ocean_plan": {"builder": "_build_mandara_bg", "description": "Craggy Mount Mandara wrapped in Vasuki coils & serpent head over foam"},
+    "sm2_asura_deal": {"builder": "_build_storm_asura_bg", "description": "Indra & Asura leader pact on crimson storm stage"},
+    "sm2_vasuki_ocean": {"builder": "_build_ocean_bg", "description": "Vasuki rising from cosmic ocean flanked by Indra & Asura leader"},
+    "sm2_tug": {"builder": "_build_mandara_bg", "description": "Devas vs. Asuras churning tug-of-war across Mount Mandara"},
+    "sm2_sink": {"builder": "_build_ocean_bg", "description": "Mount Mandara sinking into deep cosmic ocean waves"},
+    "sm2_kurma": {"builder": "_build_ocean_bg", "description": "Kurma Avatar golden tortoise lifting Mount Mandara"},
+    "sm3_halahala_smoke": {"builder": "_build_halahala_bg", "description": "Toxic emerald-black Halahala smoke plumes rising between Indra & Asura"},
+    "sm3_kailash": {"builder": "_build_kailash_bg", "description": "Snow-capped Mount Kailash under cosmic stars with Shiva & Parvati"},
+    "sm3_neelkanth": {"builder": "_build_kailash_bg", "description": "Neelkanth Shiva with pulsing glowing blue throat & Parvati reaching out"},
+    "sm4_lakshmi_rise": {"builder": "_build_amrita_vision_bg", "description": "Devi Lakshmi emerging on pink lotus & choosing Lord Vishnu"},
+    "sm4_dhanvantari": {"builder": "_build_ocean_bg", "description": "Lord Dhanvantari rising from Kshira Sagara holding Amrita Kalash"},
+    "sm4_asura_snatch": {"builder": "_build_storm_asura_bg", "description": "Asura leader snatching Amrita Kalash on crimson storm stage"},
+    "sm4_mohini_distribute": {"builder": "_build_amrita_vision_bg", "description": "Mohini Avatar serving Amrita to Devas while Asura watches"}
+  },
+  "sfx": {
+    "bell": {"function": "write_temple_bell_wav", "file": "src/studio/modules/sfx.py"},
+    "ring_crack": {"functions": ["write_ring_clink_wav", "write_earth_crack_wav"], "file": "src/studio/modules/sfx.py"},
+    "whoosh": {"function": "write_leap_whoosh_wav", "file": "src/studio/modules/sfx.py"},
+    "cavern": {"function": "write_cavern_shimmer_wav", "file": "src/studio/modules/sfx.py"},
+    "hook_impact": {"function": "write_hook_impact_wav", "file": "src/studio/modules/sfx.py", "description": "High-intensity cold-open scroll-stopper (sub-bass drop + gong/impact)"}
+  },
+  "narrator_voice": {
+    "name": "hi-IN-MadhurNeural",
+    "gender": "male",
+    "default_rate": "+12%",
+    "default_pitch": "-2Hz",
+    "eq": "highpass=f=75,lowshelf=g=2.5:f=150,acompressor=threshold=-18dB:ratio=2.5:attack=10:release=120"
+  }
+}

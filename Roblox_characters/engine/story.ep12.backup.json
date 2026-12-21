@@ -1,0 +1,1127 @@
+{
+  "format": "vertical",
+  "fps": 30,
+  "directed": true,
+  "genre": "comedy",
+  "premise": "In this town, every time you yawn, you teleport straight into somebody else's job. Toby gets trapped in a jail cell, tricks the guard into yawning with a boring rulebook to escape, sprints home safe—and accidentally yawns right back into surgery.",
+  "device": "yawn",
+  "voice": {
+    "provider": "chatterbox-local",
+    "id": "voice_warm_a"
+  },
+  "captionCase": "upper",
+  "captionSize": 0.068,
+  "captionY": 0.72,
+  "captionKeyColor": "#FFE600",
+  "captionColor": "#FFE600",
+  "captionStroke": 0.18,
+  "captionShadow": 0.35,
+  "captionWords": 2,
+  "captions": true,
+  "music": "audio/bg.mp3",
+  "cast": [
+    {
+      "name": "toby",
+      "why": "sleepy teen gamer who keeps teleporting every time he yawns",
+      "outfit": "qd84s3gh36",
+      "role": "kid",
+      "personality": "sleepy",
+      "hair": "12254154663",
+      "acting": {
+        "style": "normal"
+      }
+    },
+    {
+      "name": "mechanic",
+      "why": "grumpy mechanic who yells at Toby to fix the engine",
+      "outfit": "g8zbjdp7fd",
+      "role": "worker",
+      "personality": "grumpy",
+      "acting": {
+        "style": "tough"
+      }
+    },
+    {
+      "name": "doctor",
+      "why": "impatient doctor expecting Toby to assist in surgery",
+      "outfit": "grkk9npqgz",
+      "role": "worker",
+      "personality": "strict",
+      "acting": {
+        "style": "proper"
+      }
+    },
+    {
+      "name": "guard",
+      "why": "stern police guard who falls for the boring rulebook trap",
+      "outfit": "q9mn2wx3vw",
+      "role": "tough",
+      "personality": "stern",
+      "acting": {
+        "style": "tough"
+      }
+    }
+  ],
+  "places": [
+    {
+      "name": "bedroom",
+      "build": "building:house:bedroom",
+      "lines": [
+        1,
+        2,
+        3,
+        14,
+        15
+      ]
+    },
+    {
+      "name": "garage",
+      "build": "building:fire station:garage",
+      "lines": [
+        4
+      ]
+    },
+    {
+      "name": "clinic",
+      "build": "building:hospital:clinic",
+      "lines": [
+        5,
+        6
+      ]
+    },
+    {
+      "name": "cell",
+      "build": "building:police station:cell",
+      "lines": [
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13
+      ]
+    },
+    {
+      "name": "surgery",
+      "build": "building:hospital:surgery",
+      "lines": [
+        16
+      ]
+    }
+  ],
+  "gestures": {
+    "big_yawn": {
+      "why": "stretches arms wide overhead during a massive yawn",
+      "snap": false,
+      "armL": [
+        165,
+        25
+      ],
+      "armR": [
+        165,
+        -25
+      ],
+      "torso": [
+        -14,
+        0,
+        0
+      ]
+    },
+    "bed_collapse": {
+      "why": "relieved flop back onto the bed",
+      "snap": true,
+      "drop": 0.45,
+      "tilt": [
+        -35,
+        0
+      ],
+      "armL": [
+        130,
+        40
+      ],
+      "armR": [
+        130,
+        -40
+      ]
+    }
+  },
+  "beats": [
+    {
+      "line": "In this town, every time you yawn, you teleport straight into somebody else's job.",
+      "place": "bedroom",
+      "holds": 2,
+      "see": "Toby stands sleepy in his pajamas inside his bedroom and lets out a huge yawn.",
+      "how": [
+        "establish",
+        "action"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            0,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "toby": "bored"
+          }
+        },
+        {
+          "on": "yawn",
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "left",
+          "frame": "medium",
+          "face": {
+            "toby": "oh"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "big_yawn",
+                "ease": "smooth"
+              }
+            ]
+          },
+          "sfx": "whoosh"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "My name is Toby, and I stayed up until four AM playing games. By seven AM, I could barely keep my eyes open.",
+      "place": "bedroom",
+      "holds": 2,
+      "see": "Exhausted Toby slumps rubbing his tired eyes in his bedroom.",
+      "how": [
+        "medium",
+        "reaction"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            0,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "toby": "sad"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "slump",
+                "ease": "smooth"
+              }
+            ]
+          }
+        },
+        {
+          "on": "seven",
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "right",
+          "frame": "face",
+          "face": {
+            "toby": "sleep"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "facepalm",
+                "ease": "smooth"
+              }
+            ]
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "One tiny yawn in my bedroom, and boom.",
+      "place": "bedroom",
+      "holds": 1,
+      "see": "Toby lets out a giant yawn right before teleporting away.",
+      "how": [
+        "action"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            0,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "toby": "oh"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "big_yawn",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "pop"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "I landed right in the middle of a noisy auto garage. The mechanic shoved a wrench at me and shouted, fix that engine before noon!",
+      "place": "garage",
+      "holds": 2,
+      "see": "Toby pops into an auto garage in pajamas while the angry mechanic points and shouts at him.",
+      "how": [
+        "establish",
+        "action"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "mechanic": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby",
+            "mechanic"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "toby": "shock",
+            "mechanic": "angry"
+          }
+        },
+        {
+          "on": "shouted",
+          "who": [
+            "mechanic",
+            "toby"
+          ],
+          "subject": "mechanic",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "mechanic": "shout",
+            "toby": "scared"
+          },
+          "talk": "mechanic",
+          "act": {
+            "mechanic": [
+              {
+                "on": 0,
+                "pose": "point_accuse",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "hit"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "I yawned again in pure panic, and popped straight into a hospital clinic.",
+      "place": "clinic",
+      "holds": 2,
+      "see": "Toby yawns frantically and materializes inside a bright hospital clinic.",
+      "how": [
+        "establish",
+        "action"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.5,
+            -3
+          ],
+          "pose": "stand"
+        },
+        "doctor": {
+          "at": [
+            1.5,
+            -3
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby",
+            "doctor"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "toby": "oh",
+            "doctor": "confused"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "big_yawn",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "whoosh"
+        },
+        {
+          "on": "clinic",
+          "who": [
+            "toby",
+            "doctor"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "toby": "shock",
+            "doctor": "angry"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "A doctor spun around, glared at me, and yelled, great, you're late for surgery!",
+      "place": "clinic",
+      "holds": 2,
+      "see": "The angry doctor points accusingly at pajama-clad Toby shouting about surgery.",
+      "how": [
+        "action",
+        "reaction"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.5,
+            -3
+          ],
+          "pose": "stand"
+        },
+        "doctor": {
+          "at": [
+            1.5,
+            -3
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "doctor",
+            "toby"
+          ],
+          "subject": "doctor",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "doctor": "mad",
+            "toby": "worried"
+          },
+          "talk": "doctor",
+          "act": {
+            "doctor": [
+              {
+                "on": 0,
+                "pose": "rant_fist",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "pop"
+        },
+        {
+          "on": "surgery",
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "toby": "scream"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "One more huge yawn, and I materialized straight behind bars inside a police station cell.",
+      "place": "cell",
+      "holds": 2,
+      "see": "Toby yawns wide and appears inside a stark police station cell with a stern guard.",
+      "how": [
+        "establish",
+        "reaction"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        },
+        "guard": {
+          "at": [
+            1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby",
+            "guard"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "toby": "shock",
+            "guard": "angry"
+          },
+          "sfx": "drop"
+        },
+        {
+          "on": "cell",
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "left",
+          "frame": "face",
+          "face": {
+            "toby": "scared"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "hands_on_head",
+                "ease": "snap"
+              }
+            ]
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "A stern guard stared right at me and crossed his arms.",
+      "place": "cell",
+      "holds": 1,
+      "see": "The stern guard glares directly at Toby with arms crossed tightly.",
+      "how": [
+        "action"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        },
+        "guard": {
+          "at": [
+            1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "guard",
+            "toby"
+          ],
+          "subject": "guard",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "guard": "mad",
+            "toby": "nervous"
+          },
+          "act": {
+            "guard": [
+              {
+                "on": 0,
+                "pose": "arms_crossed",
+                "ease": "smooth"
+              }
+            ]
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Wait. If I can teleport out of here, I just need one more yawn.",
+      "place": "cell",
+      "holds": 1,
+      "see": "Toby lights up with a clever idea looking ready to force a yawn.",
+      "how": [
+        "reaction"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        },
+        "guard": {
+          "at": [
+            1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "toby": "smirk"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "think",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "ting"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "I stretched my jaw as wide as I could, and nothing happened.",
+      "place": "cell",
+      "holds": 2,
+      "see": "Toby forces a giant fake yawn while the guard watches unimpressed.",
+      "how": [
+        "action",
+        "reaction"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        },
+        "guard": {
+          "at": [
+            1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "toby": "oh"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "big_yawn",
+                "ease": "snap"
+              }
+            ]
+          }
+        },
+        {
+          "on": "nothing",
+          "who": [
+            "toby",
+            "guard"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "toby": "confused",
+            "guard": "blank"
+          },
+          "sfx": "click"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Because fake yawns don't break the curse. Only real ones do.",
+      "place": "cell",
+      "holds": 1,
+      "see": "Toby slumps frustrated realizing fake yawns never trigger the teleport.",
+      "how": [
+        "reaction"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        },
+        "guard": {
+          "at": [
+            1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "toby": "frown"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "shrug",
+                "ease": "smooth"
+              }
+            ]
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "So I grabbed the boring town rulebook off the bench and begged the guard to read page one out loud.",
+      "place": "cell",
+      "holds": 2,
+      "see": "Toby cheerfully holds out the rulebook toward the skeptical guard.",
+      "how": [
+        "action",
+        "reaction"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        },
+        "guard": {
+          "at": [
+            1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby",
+            "guard"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "toby": "grin",
+            "guard": "confused"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "give",
+                "ease": "smooth"
+              }
+            ]
+          }
+        },
+        {
+          "on": "loud",
+          "who": [
+            "guard"
+          ],
+          "subject": "guard",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "guard": "bored"
+          },
+          "act": {
+            "guard": [
+              {
+                "on": 0,
+                "pose": "hold_up",
+                "ease": "smooth"
+              }
+            ]
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Three sentences in, the guard let out a massive yawn. Poof! He vanished, and the cell door swung right open.",
+      "place": "cell",
+      "holds": 2,
+      "see": "The bored guard lets out a huge real yawn and vanishes, leaving Toby grinning free.",
+      "how": [
+        "action",
+        "result"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        },
+        "guard": {
+          "at": [
+            1.6,
+            -2.5
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "guard",
+            "toby"
+          ],
+          "subject": "guard",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "guard": "sleep",
+            "toby": "smirk"
+          },
+          "act": {
+            "guard": [
+              {
+                "on": 0,
+                "pose": "big_yawn",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "whoosh"
+        },
+        {
+          "on": "vanished",
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "toby": "happy"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "tada",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "pop"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "I sprinted all the way home and collapsed onto my bed.",
+      "place": "bedroom",
+      "holds": 2,
+      "see": "Relieved Toby rushes back into his bedroom and flops happily beside his bed.",
+      "how": [
+        "establish",
+        "action"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            0,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "toby": "happy"
+          }
+        },
+        {
+          "on": "collapsed",
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "left",
+          "frame": "medium",
+          "face": {
+            "toby": "smile"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "bed_collapse",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "drop"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Finally safe, I let out the happiest, deepest yawn of my life.",
+      "place": "bedroom",
+      "holds": 1,
+      "see": "Toby smiles eyes closed releasing one massive relieved yawn.",
+      "how": [
+        "action"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            0,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "toby": "oh"
+          },
+          "act": {
+            "toby": [
+              {
+                "on": 0,
+                "pose": "big_yawn",
+                "ease": "smooth"
+              }
+            ]
+          },
+          "sfx": "ting"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Poof! Right back in surgery, with the doctor grinning down: oh good, you're finally here.",
+      "place": "surgery",
+      "holds": 2,
+      "see": "Toby pops straight back into surgery while the doctor grins triumphantly.",
+      "how": [
+        "establish",
+        "reaction"
+      ],
+      "blocking": {
+        "toby": {
+          "at": [
+            -1.5,
+            -3
+          ],
+          "pose": "stand"
+        },
+        "doctor": {
+          "at": [
+            1.5,
+            -3
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "toby",
+            "doctor"
+          ],
+          "subject": "toby",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "toby": "shock",
+            "doctor": "grin"
+          },
+          "sfx": "pop"
+        },
+        {
+          "on": "finally",
+          "who": [
+            "doctor",
+            "toby"
+          ],
+          "subject": "doctor",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "doctor": "laugh",
+            "toby": "dead"
+          },
+          "talk": "doctor",
+          "act": {
+            "doctor": [
+              {
+                "on": 0,
+                "pose": "wave",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "hit"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    }
+  ]
+}

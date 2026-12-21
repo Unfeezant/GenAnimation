@@ -1,0 +1,12 @@
+# Exact tested Python dependencies for In This Town pipeline (.venv)
+# Install PyTorch CUDA FIRST:
+#   python -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu126
+# Then install the rest:
+#   python -m pip install -r requirements.txt
+# (CPU-only fallback: omit --index-url above.)
+
+chatterbox-tts==0.1.7
+faster-whisper==1.2.1
+soundfile==0.14.0
+librosa==0.11.0
+numpy==1.26.4

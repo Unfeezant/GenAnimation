@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stickman-animation-studio"
+version = "0.1.0"
+description = "Local-first 2D animation pipeline with pluggable adapters and local web dashboard."
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "PyYAML>=6.0.1",
+    "pydantic>=2.7.0",
+    "Pillow>=10.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.2.0",
+]
+
+[project.scripts]
+studio = "studio.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+remotion/node_modules/
+.venv/
+venv/
+
+# Python caches & build metadata
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Generated outputs, temp renders & runtime state
+projects/*/output/
+projects/_runtime/
+remotion/out/
+remotion/dist/
+out/
+stills/
+# Also keeps local-only third-party reference videos in examples/reference_videos/ out of git
+*.mp4
+*.mov
+*.ffmpeg.log
+*.tmp
+
+# Local-only reference media & private session notes (not needed to render videos)
+examples/reference_videos/
+examples/style_frames/ref_example*.jpg
+docs/CHAT_MEMORY.md
+/STATE.md
+
+# Secrets & local overrides (keep template)
+.env
+!.env.example
+
+# OS metadata
+.DS_Store
+Thumbs.db

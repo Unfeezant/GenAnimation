@@ -1,0 +1,44 @@
+studio:
+  name: "Stickman Animation Studio (Remotion Pipeline)"
+  default_language: "en"
+  default_fps: 30
+  resolution:
+    width: 1080
+    height: 1920
+
+hardware:
+  comfyui_lowvram: true
+
+tools:
+  ffmpeg: "ffmpeg"
+  ffprobe: "ffprobe"
+  # Optional integrations (leave blank unless installed locally; override via .env)
+  comfyui_url: "http://127.0.0.1:8188"
+  comfyui_launcher: ""
+  comfyui_models_dir: ""
+  comfyui_checkpoint: ""
+  comfyui_gen_width: 768
+  comfyui_gen_height: 432
+  comfyui_steps: 24
+  comfyui_cfg: 7.0
+  krita: ""
+  opentoonz: ""
+  audacity: ""
+  kdenlive: ""
+
+adapters:
+  image: "placeholder"
+  tts: "local_file"
+  animation: "remotion"
+
+render:
+  video_codec: "libx264"
+  crf: 19
+  preset: "medium"
+  pix_fmt: "yuv420p"
+  audio_codec: "aac"
+  audio_bitrate: "192k"
+  audio_sample_rate: 48000
+  loudnorm_filter: "loudnorm=I=-14:TP=-1.5:LRA=11"
+  transition_duration_sec: 0.6
+  allow_placeholders_in_test: true

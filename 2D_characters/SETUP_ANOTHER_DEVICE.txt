@@ -1,0 +1,144 @@
+================================================================================
+SETUP ON ANOTHER DEVICE — THOLU BOMMALATA MYTHOLOGY VIDEO PIPELINE
+================================================================================
+
+1. TESTED HARDWARE & EXACT TOOL / PACKAGE VERSIONS (Queried Live)
+--------------------------------------------------------------------------------
+- OS:               Windows 11 (Microsoft Windows NT 10.0.26300.0)
+- GPU / VRAM:       NVIDIA GeForce RTX 4050 Laptop GPU, 6141 MiB VRAM, Driver 573.05
+- Python:           Python 3.12.10 (64-bit, required: >=3.12,<3.13)
+- FFmpeg / FFprobe: ffmpeg 9.1-full_build-www.gyan.dev (built with gcc 16.2.0)
+- Node / npm:       v24.14.0 / 11.9.0 (NOT required by this Python+FFmpeg pipeline)
+
+Exact Python Packages (installed in .venv):
+- PyYAML==6.0.5
+- pydantic==2.14.4
+- Pillow==13.0.0
+- edge-tts==7.4.2            (optional online fallback TTS)
+- torch==2.6.0+cu124         (CUDA 12.4 wheel)
+- torchaudio==2.6.0+cu124    (CUDA 12.4 wheel)
+- parler_tts==0.2.2          (from git+https://github.com/huggingface/parler-tts.git)
+- transformers==4.46.1
+- accelerate==1.16.0
+- soundfile==0.14.0
+- sentencepiece==0.2.0       (CRITICAL PIN — see Section 6)
+- protobuf==4.25.9           (CRITICAL PIN — see Section 6)
+- huggingface-hub==0.36.2
+- pytest==9.2.0              (optional, for tests)
+
+
+2. TOOLS NOT NEEDED (Do NOT Waste Time Installing for This Pipeline)
+--------------------------------------------------------------------------------
+- Node.js / npm / Chromium / Remotion / Puppeteer (0% used by shadow_puppet renderer)
+- ComfyUI / SD 1.5 checkpoints (only needed if you switch to AI-illustration mode)
+- Krita, OpenToonz, Audacity, Kdenlive (only optional manual desktop editors)
+- Paid LLM / TTS APIs (Claude API, OpenAI API, ElevenLabs) — NOT used at runtime
+
+
+3. EXTERNAL DOWNLOADS & INSTALL COMMANDS
+--------------------------------------------------------------------------------
+A. Python 3.12 (Windows):
+   winget install Python.Python.3.12
+   (Official: https://www.python.org/downloads/release/python-31210/)
+
+B. FFmpeg + FFprobe (Full Build on PATH):
+   winget install Gyan.FFmpeg
+   (Official: https://www.gyan.dev/ffmpeg/builds/)
+
+C. Hugging Face Account + Model Access (Free, required once for Indic Parler-TTS):
+   1. Accept terms at: https://huggingface.co/ai4bharat/indic-parler-tts
+   2. Create a free Read token at: https://huggingface.co/settings/tokens
+
+
+4. STEP-BY-STEP SETUP ON A NEW COMPUTER
+--------------------------------------------------------------------------------
+Open PowerShell 5.1 inside the copied `pipeline\` folder:
+
+  # Step 1: Create Python 3.12 virtual environment
+  py -3.12 -m venv .venv
+  .\.venv\Scripts\python.exe -m pip install --upgrade pip
+
+  # Step 2: Install core studio package
+  .\.venv\Scripts\python.exe -m pip install -e .
+  .\.venv\Scripts\python.exe -m pip install edge-tts
+
+  # Step 3 (GPU - Recommended, ~3-4 GB VRAM): Install PyTorch CUDA 12.4 + Indic Parler-TTS
+  .\.venv\Scripts\python.exe -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu124
+  .\.venv\Scripts\python.exe -m pip install soundfile accelerate "git+https://github.com/huggingface/parler-tts.git"
+
+  # Step 4: CRITICAL version pins (prevents protobuf/sentencepiece crash)
+  .\.venv\Scripts\python.exe -m pip install "sentencepiece==0.2.0" "protobuf==4.25.9"
+
+  # (CPU-only fallback if no NVIDIA GPU: replace Step 3 torch URL with default PyPI;
+  #  note Indic Parler-TTS will be much slower on CPU — use tts_backend="edge_hindi" if needed.)
+
+  # Step 5: Configure .env (never commit .env!)
+  Copy-Item .env.example .env
+  # Edit .env and set:
+  #   HF_TOKEN=hf_your_read_token_here
+  #   HF_HOME=E:\hf_cache   (recommended if C: has limited space; model cache is ~4 GB)
+
+  # Step 6: Verify setup
+  .\run.ps1 -CheckOnly
+
+
+5. PIPELINE EXECUTION ORDER (Script -> Verified Final MP4)
+--------------------------------------------------------------------------------
+1. Write detailed cause-and-effect `script.md` + `episode.json` in `projects\<episode_id>\`
+   - 9-12 unique, non-repeating scenes (~55-75s total)
+   - Every scene has `emotion` (`hook_intense`, `awe`, `dread`, `rage`, `devotion`, `panic`, `sorrow`, `triumph`)
+   - Screen-change pauses: `pad_before: 0.14`, `pad_after: 0.36` (`0.45` finale)
+2. Add any new puppets / story-specific stages in `src\studio\adapters\animation\shadow_puppet.py`
+3. Render & auto-probe via `run.ps1`:
+   .\run.ps1 -Episode projects\<episode_id>\episode.json
+4. Extract 3-4 keyframes with ffmpeg and visually inspect before publishing:
+   ffmpeg -y -ss 14.0 -i projects\<id>\output\<id>.mp4 -frames:v 1 -vf "scale=540:-1" frame1.jpg
+
+
+6. LESSONS LEARNED, BUG FIXES & BENCHMARKS FROM DEVELOPMENT
+--------------------------------------------------------------------------------
+- Protobuf / SentencePiece Trap:
+  `sentencepiece>=0.2.3` compiles against protobuf 7.x and crashes `transformers==4.46.1`
+  while `descript-audiotools` requires `protobuf<5.0.0`. Pinning `sentencepiece==0.2.0`
+  and `protobuf==4.25.9` resolves both cleanly.
+- float16 WAV Crash:
+  Parler-TTS in `fp16` outputs a float16 tensor; `soundfile.write()` only accepts
+  `float32/float64/int16/int32`. Always `.float().numpy()` before `sf.write()`.
+- Long Mid-Sentence Pauses in Parler-TTS:
+  Ellipses (`...`) and em-dashes (`—`) cause long stalls. `indic_parler.py` normalizes
+  them to commas and runs FFmpeg `silenceremove` to cap internal pauses at `<= 0.22s`,
+  while `pad_before=0.14` / `pad_after=0.36` preserves clean breathing room on cuts.
+- First-Run Model Download:
+  First `indic_parler` run downloads ~4 GB (`ai4bharat/indic-parler-tts` + `google/flan-t5-large`)
+  and takes ~7 minutes. Subsequent runs use local `HF_HOME` cache.
+- Measured Render Benchmark (RTX 4050 Laptop 6 GB, 1080x1920 @ 30 fps):
+  - 9-scene ~50.6s episode (`markandeya_kalantaka_demo.mp4`, 18.28 MB): ~13m 37s total
+    (includes ~20-25s/scene GPU TTS + ~2.5 min FFmpeg encoding).
+  - Using `edge_hindi` fallback (online): ~2.5-3.5 min total.
+
+
+7. QUICK TROUBLESHOOTING TABLE
+--------------------------------------------------------------------------------
+| Symptom                               | Cause / Fix                                                   |
+|---------------------------------------|---------------------------------------------------------------|
+| 401 GatedRepoError on indic-parler    | Accept terms on HuggingFace & set HF_TOKEN in .env            |
+| VersionError protobuf / sentencepiece | Run: pip install "sentencepiece==0.2.0" "protobuf==4.25.9"    |
+| ffmpeg not found                      | Install Gyan.FFmpeg and open a new PowerShell window          |
+| edge-tts 1006 ConnectionClosed        | Transient Microsoft websocket drop; retry or use indic_parler |
+| Wrong Python version (e.g. 3.14)      | Use .\.venv\Scripts\python.exe or pass -Python to run.ps1     |
+
+
+8. VERIFICATION CHECKLIST
+--------------------------------------------------------------------------------
+[ ] `.\run.ps1 -CheckOnly` exits with code 0
+[ ] `.\run.ps1 -ListStyles` lists `tholu_bommalata_shadow_puppet`
+[ ] `.\run.ps1 -Episode projects\markandeya_kalantaka_demo\episode.json` produces
+    `1080x1920`, `30/1 fps`, `h264`, `aac 48000 Hz` stereo MP4
+[ ] Keyframe JPEGs inspected (crisp Hinglish captions, no puppet overlap)
+
+
+9. THIRD-PARTY LICENSE & PUBLISHING REMINDER
+--------------------------------------------------------------------------------
+Review `docs\LICENSES.md` and AI4Bharat's model card for `ai4bharat/indic-parler-tts`
+before commercial monetization. Do not distribute `.env`, HF tokens, or cached model weights.
+================================================================================

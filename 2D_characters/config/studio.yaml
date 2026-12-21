@@ -1,0 +1,50 @@
+﻿studio:
+  name: "Mythology Animation Studio"
+  default_language: "hinglish"
+  default_fps: 30
+  resolution:
+    width: 1080
+    height: 1920
+  style_profile: "tholu_bommalata_shadow_puppet"
+
+hardware:
+  gpu_name: "NVIDIA GeForce RTX 4050 Laptop GPU"
+  vram_mb: 6141
+  system_ram_gb: 16
+  comfyui_lowvram: true
+
+tools:
+  ffmpeg: "ffmpeg"
+  ffprobe: "ffprobe"
+  comfyui_url: "http://127.0.0.1:8188"
+  comfyui_launcher: "E:\\ComfyUI_windows_portable\\run_nvidia_gpu_lowvram.bat"
+  comfyui_models_dir: "E:\\ComfyUI_windows_portable\\ComfyUI\\models"
+  comfyui_checkpoint: "DreamShaper_8_pruned.safetensors"
+  comfyui_gen_width: 768
+  comfyui_gen_height: 432
+  comfyui_steps: 24
+  comfyui_cfg: 7.0
+  krita: "C:\\Program Files\\Krita (x64)\\bin\\krita.exe"
+  opentoonz: "C:\\Program Files\\OpenToonz\\OpenToonz.exe"
+  audacity: "C:\\Program Files\\Audacity 4\\bin\\Audacity4.exe"
+  kdenlive: "kdenlive"
+
+adapters:
+  image: "placeholder"     # placeholder | comfyui
+  tts: "local_file"        # local_file
+  animation: "still_motion" # still_motion | opentoonz
+
+render:
+  video_codec: "libx264"
+  crf: 19
+  preset: "medium"
+  pix_fmt: "yuv420p"
+  audio_codec: "aac"
+  audio_bitrate: "192k"
+  audio_sample_rate: 48000
+  loudnorm_filter: "loudnorm=I=-14:TP=-1.5:LRA=11"
+  transition_duration_sec: 0.6
+  subtitle_font: "Nirmala UI"
+  subtitle_font_size: 46
+  allow_placeholders_in_test: true
+

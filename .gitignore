@@ -1,0 +1,39 @@
+# =====================================================================
+# GenAnimation — Unified Multi-Pipeline Repository (.gitignore)
+# Per-pipeline rules also live in each subfolder's .gitignore.
+# See THIRD_PARTY_LICENSES.md for provenance & redistribution rules.
+# =====================================================================
+
+# --- Shared dependencies & Python environments ---
+.venv/
+venv/
+node_modules/
+**/node_modules/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# --- Secrets & local environment ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Generated media, caches, logs & temp files ---
+*.mp4
+*.mov
+*.ffmpeg.log
+*.log
+*.tmp
+out/
+stills/
+_runtime/
+server/jobs/
+
+# --- OS metadata ---
+.DS_Store
+Thumbs.db
+desktop.ini

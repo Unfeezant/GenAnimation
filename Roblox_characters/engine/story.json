@@ -1,0 +1,1243 @@
+{
+  "format": "vertical",
+  "fps": 30,
+  "directed": true,
+  "genre": "horror",
+  "premise": "In this town, every missing person gets one page in the library. Say their name out loud, and whoever holds the book trades places with them.",
+  "device": "book",
+  "voice": {
+    "provider": "chatterbox-local",
+    "id": "voice_warm_a"
+  },
+  "captionCase": "upper",
+  "captionSize": 0.068,
+  "captionY": 0.72,
+  "captionKeyColor": "#FFE600",
+  "captionColor": "#FFE600",
+  "captionStroke": 0.18,
+  "captionShadow": 0.35,
+  "captionWords": 2,
+  "captions": true,
+  "music": "score",
+  "cast": [
+    {
+      "name": "maya",
+      "why": "determined teen searching for her missing younger sister Nora in the library",
+      "outfit": "2m4pqtf8fr",
+      "role": "teen",
+      "personality": "brave",
+      "hair": "8273742858",
+      "acting": {
+        "style": "normal"
+      }
+    },
+    {
+      "name": "nora",
+      "why": "Maya's younger sister who vanished three days ago between the library shelves",
+      "outfit": "5f3276g7xc",
+      "role": "kid",
+      "personality": "sweet",
+      "hair": "12340233084",
+      "acting": {
+        "style": "shy"
+      }
+    },
+    {
+      "name": "devon",
+      "why": "Maya's cautious friend who warns her not to read from the swap book",
+      "outfit": "3xnp5p8svd",
+      "role": "teen",
+      "personality": "nervous",
+      "hair": "12342594369",
+      "acting": {
+        "style": "shy"
+      }
+    },
+    {
+      "name": "vance",
+      "why": "polite but dangerous librarian hiding how he escaped the book in 1998",
+      "outfit": "6836r5p5j8",
+      "role": "elder",
+      "personality": "scheming",
+      "hair": "15828334167",
+      "acting": {
+        "style": "proper"
+      }
+    }
+  ],
+  "places": [
+    {
+      "name": "library",
+      "build": "building:library:library",
+      "lines": [
+        1,
+        2,
+        4,
+        5,
+        6,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15
+      ]
+    },
+    {
+      "name": "living",
+      "build": "building:apartment:living",
+      "lines": [
+        3
+      ]
+    },
+    {
+      "name": "office",
+      "build": "building:office:office",
+      "lines": [
+        7,
+        8
+      ]
+    }
+  ],
+  "gestures": {
+    "snatch_book": {
+      "why": "lunges forward with both hands grabbing the book",
+      "snap": true,
+      "armL": [
+        98,
+        16
+      ],
+      "armR": [
+        102,
+        -16
+      ],
+      "torso": [
+        14,
+        0,
+        0
+      ],
+      "tilt": [
+        10,
+        0
+      ]
+    },
+    "recoil_step": {
+      "why": "jerks backward shocked when the book is ripped away",
+      "snap": true,
+      "armL": [
+        65,
+        18
+      ],
+      "armR": [
+        65,
+        -18
+      ],
+      "torso": [
+        -16,
+        0,
+        0
+      ],
+      "tilt": [
+        -8,
+        0
+      ]
+    },
+    "shout_name": {
+      "why": "leans forward pointing sharply while shouting Nora's name",
+      "snap": true,
+      "armR": [
+        95,
+        -10
+      ],
+      "armL": [
+        38,
+        18
+      ],
+      "torso": [
+        10,
+        0,
+        0
+      ]
+    }
+  },
+  "beats": [
+    {
+      "line": "In this town, every missing person gets one page in the library.",
+      "place": "library",
+      "holds": 2,
+      "see": "Maya stands inside the quiet town library holding a crimson hardcover book.",
+      "how": [
+        "establish",
+        "action"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            0,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "maya": "nervous"
+          },
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "maya"
+            }
+          ],
+          "sfx": "tick"
+        },
+        {
+          "on": "page",
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "maya": "worried"
+          },
+          "act": {
+            "maya": [
+              {
+                "on": 0,
+                "pose": "hold_up",
+                "ease": "smooth"
+              }
+            ]
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Say their name out loud, and whoever's holding the book trades places with them.",
+      "place": "library",
+      "holds": 2,
+      "see": "Maya holds up the book nervously eyeing the empty shelves around her.",
+      "how": [
+        "action",
+        "scare"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            0,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "maya": "worried"
+          },
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "maya"
+            }
+          ],
+          "act": {
+            "maya": [
+              {
+                "on": 0,
+                "pose": "clutch",
+                "ease": "smooth"
+              }
+            ]
+          }
+        },
+        {
+          "on": "trades",
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "maya": "scared"
+          },
+          "sfx": "whoosh"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Three days ago, my sister Nora vanished right between the shelves.",
+      "place": "living",
+      "holds": 2,
+      "see": "Young Nora looks frightened alone in the apartment living room before disappearing.",
+      "how": [
+        "establish",
+        "reaction"
+      ],
+      "blocking": {
+        "nora": {
+          "at": [
+            0,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "nora"
+          ],
+          "subject": "nora",
+          "camera": "front",
+          "frame": "wide",
+          "face": {
+            "nora": "worried"
+          },
+          "act": {
+            "nora": [
+              {
+                "on": 0,
+                "pose": "hug_self",
+                "ease": "smooth"
+              }
+            ]
+          }
+        },
+        {
+          "on": "vanished",
+          "who": [
+            "nora"
+          ],
+          "subject": "nora",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "nora": "shock"
+          },
+          "act": {
+            "nora": [
+              {
+                "on": 0,
+                "pose": "recoil_step",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "pop"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Tonight I found her book, with her blue ribbon tucked inside page one.",
+      "place": "library",
+      "holds": 2,
+      "see": "Maya stares shocked holding the crimson book up to check page one.",
+      "how": [
+        "action",
+        "reaction"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "devon": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya",
+            "devon"
+          ],
+          "subject": "maya",
+          "camera": "wide",
+          "frame": "wide",
+          "face": {
+            "maya": "shock",
+            "devon": "worried"
+          },
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "maya"
+            }
+          ],
+          "act": {
+            "maya": [
+              {
+                "on": 0,
+                "pose": "hold_up",
+                "ease": "smooth"
+              }
+            ]
+          },
+          "sfx": "ting"
+        },
+        {
+          "on": "ribbon",
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "maya": "determined"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Devon grabbed my sleeve: don't read it, Maya, you'll vanish too.",
+      "place": "library",
+      "holds": 2,
+      "see": "Nervous Devon gestures urgently at Maya warning her not to read the book.",
+      "how": [
+        "action",
+        "reaction"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "devon": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "devon",
+            "maya"
+          ],
+          "subject": "devon",
+          "camera": "wide",
+          "frame": "wide",
+          "face": {
+            "devon": "scared",
+            "maya": "confused"
+          },
+          "talk": "devon",
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "maya"
+            }
+          ],
+          "act": {
+            "devon": [
+              {
+                "on": 0,
+                "pose": "point_accuse",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "click"
+        },
+        {
+          "on": "vanish",
+          "who": [
+            "devon"
+          ],
+          "subject": "devon",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "devon": "nervous"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Then I flipped to the back card. Three names were scratched out before Nora's.",
+      "place": "library",
+      "holds": 2,
+      "see": "Maya examines the book closely her eyes widening at the scratched checkout card.",
+      "how": [
+        "action",
+        "reaction"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "devon": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "maya": "squint"
+          },
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "maya"
+            }
+          ],
+          "act": {
+            "maya": [
+              {
+                "on": 0,
+                "pose": "think",
+                "ease": "smooth"
+              }
+            ]
+          },
+          "sfx": "tick"
+        },
+        {
+          "on": "scratched",
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "maya": "shock"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "I remembered that date from the old records office: nineteen ninety-eight, Mr. Vance.",
+      "place": "office",
+      "holds": 2,
+      "see": "Inside the records office Mr. Vance stands smugly behind the files as Maya glares.",
+      "how": [
+        "establish",
+        "reaction"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "vance": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya",
+            "vance"
+          ],
+          "subject": "vance",
+          "camera": "wide",
+          "frame": "wide",
+          "face": {
+            "maya": "squint",
+            "vance": "smirk"
+          },
+          "act": {
+            "vance": [
+              {
+                "on": 0,
+                "pose": "arms_crossed",
+                "ease": "smooth"
+              }
+            ]
+          },
+          "sfx": "click"
+        },
+        {
+          "on": "Vance",
+          "who": [
+            "vance"
+          ],
+          "subject": "vance",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "vance": "stare"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "My stomach dropped. The librarian wasn't hunting missing kids. He was hiding how he got out.",
+      "place": "office",
+      "holds": 2,
+      "see": "Maya recoils terrified in the office realizing Vance escaped the swap book himself.",
+      "how": [
+        "reveal",
+        "scare"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "vance": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "maya": "scared"
+          },
+          "act": {
+            "maya": [
+              {
+                "on": 0,
+                "pose": "recoil_step",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "drop"
+        },
+        {
+          "on": "hiding",
+          "who": [
+            "vance"
+          ],
+          "subject": "vance",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "vance": "mad"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Footsteps echoed down the aisle. Mr. Vance stopped dead right behind us.",
+      "place": "library",
+      "holds": 2,
+      "see": "Back in the library Mr. Vance steps menacingly beside Maya while Devon freezes.",
+      "how": [
+        "establish",
+        "action"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "vance": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya",
+            "vance"
+          ],
+          "subject": "vance",
+          "camera": "wide",
+          "frame": "wide",
+          "face": {
+            "maya": "nervous",
+            "vance": "angry"
+          },
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "maya"
+            }
+          ],
+          "sfx": "hit"
+        },
+        {
+          "on": "stopped",
+          "who": [
+            "vance"
+          ],
+          "subject": "vance",
+          "camera": "front",
+          "frame": "medium",
+          "face": {
+            "vance": "mad"
+          },
+          "act": {
+            "vance": [
+              {
+                "on": 0,
+                "pose": "hands_on_hips",
+                "ease": "smooth"
+              }
+            ]
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Hand me the book, Maya, he whispered. Nobody leaves without paying.",
+      "place": "library",
+      "holds": 2,
+      "see": "Mr. Vance points angrily demanding the crimson book from tense Maya.",
+      "how": [
+        "action",
+        "reaction"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "vance": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "vance",
+            "maya"
+          ],
+          "subject": "vance",
+          "camera": "wide",
+          "frame": "wide",
+          "face": {
+            "vance": "angry",
+            "maya": "scared"
+          },
+          "talk": "vance",
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "maya"
+            }
+          ],
+          "act": {
+            "vance": [
+              {
+                "on": 0,
+                "pose": "point_accuse",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "snap"
+        },
+        {
+          "on": "paying",
+          "who": [
+            "vance"
+          ],
+          "subject": "vance",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "vance": "smirk"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "He lunged and ripped the book straight out of my hands.",
+      "place": "library",
+      "holds": 2,
+      "see": "Mr. Vance lunges forward snatching the crimson book directly into his hands.",
+      "how": [
+        "action",
+        "reaction"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "vance": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "vance",
+            "maya"
+          ],
+          "subject": "vance",
+          "camera": "wide",
+          "frame": "wide",
+          "face": {
+            "vance": "mad",
+            "maya": "shock"
+          },
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "vance"
+            }
+          ],
+          "act": {
+            "vance": [
+              {
+                "on": 0,
+                "pose": "snatch_book",
+                "ease": "snap"
+              }
+            ],
+            "maya": [
+              {
+                "on": 0,
+                "pose": "recoil_step",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "whoosh2"
+        },
+        {
+          "on": "hands",
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "maya": "shock"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Bad mistake. He was holding it now.",
+      "place": "library",
+      "holds": 1,
+      "see": "Maya's fear snaps into a sharp determined smirk realizing Vance holds the book.",
+      "how": [
+        "reaction"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "vance": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "maya": "smirk"
+          },
+          "act": {
+            "maya": [
+              {
+                "on": 0,
+                "pose": "think",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "ting"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "I looked him dead in the eye and shouted, Nora!",
+      "place": "library",
+      "holds": 2,
+      "see": "Maya points straight at Mr. Vance holding the book and shouts Nora's name.",
+      "how": [
+        "action",
+        "reaction"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "vance": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya",
+            "vance"
+          ],
+          "subject": "maya",
+          "camera": "wide",
+          "frame": "wide",
+          "face": {
+            "maya": "determined",
+            "vance": "shock"
+          },
+          "talk": "maya",
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "vance"
+            }
+          ],
+          "act": {
+            "maya": [
+              {
+                "on": 0,
+                "pose": "shout_name",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "hit"
+        },
+        {
+          "on": "Nora",
+          "who": [
+            "vance"
+          ],
+          "subject": "vance",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "vance": "scream"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "Flash! Vance vanished into thin air, and Nora tumbled out, clutching her ribbon.",
+      "place": "library",
+      "holds": 2,
+      "see": "Vance disappears and younger sister Nora tumbles back into the library beside Maya.",
+      "how": [
+        "action",
+        "result"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "nora": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya",
+            "nora"
+          ],
+          "subject": "nora",
+          "camera": "wide",
+          "frame": "wide",
+          "face": {
+            "maya": "happy",
+            "nora": "shock"
+          },
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "nora"
+            }
+          ],
+          "act": {
+            "maya": [
+              {
+                "on": 0,
+                "pose": "wave",
+                "ease": "smooth"
+              }
+            ]
+          },
+          "sfx": "pop"
+        },
+        {
+          "on": "tumbled",
+          "who": [
+            "nora",
+            "maya"
+          ],
+          "subject": "nora",
+          "camera": "wide",
+          "frame": "medium",
+          "face": {
+            "nora": "happy",
+            "maya": "smile"
+          }
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    },
+    {
+      "line": "She hugged me shaking, until the dropped book slid open at our feet. On the next fresh page was my name, and someone whispered from the dark: Maya.",
+      "place": "library",
+      "holds": 3,
+      "see": "Maya and Nora freeze in sheer terror staring down as the book sits open.",
+      "how": [
+        "result",
+        "scare"
+      ],
+      "blocking": {
+        "maya": {
+          "at": [
+            -1.7,
+            2
+          ],
+          "pose": "stand"
+        },
+        "nora": {
+          "at": [
+            1.7,
+            2
+          ],
+          "pose": "stand"
+        }
+      },
+      "shots": [
+        {
+          "on": 0,
+          "who": [
+            "maya",
+            "nora"
+          ],
+          "subject": "maya",
+          "camera": "wide",
+          "frame": "wide",
+          "face": {
+            "maya": "smile",
+            "nora": "nervous"
+          },
+          "has": [
+            {
+              "thing": "book",
+              "hold": true,
+              "color": "#8b2635",
+              "owner": "maya"
+            }
+          ]
+        },
+        {
+          "on": "fresh",
+          "who": [
+            "maya",
+            "nora"
+          ],
+          "subject": "maya",
+          "camera": "wide",
+          "frame": "medium",
+          "face": {
+            "maya": "shock",
+            "nora": "scared"
+          },
+          "act": {
+            "maya": [
+              {
+                "on": 0,
+                "pose": "clutch",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "tick"
+        },
+        {
+          "on": "whispered",
+          "who": [
+            "maya"
+          ],
+          "subject": "maya",
+          "camera": "front",
+          "frame": "face",
+          "face": {
+            "maya": "scream"
+          },
+          "act": {
+            "maya": [
+              {
+                "on": 0,
+                "pose": "hands_on_head",
+                "ease": "snap"
+              }
+            ]
+          },
+          "sfx": "drop"
+        }
+      ],
+      "scene": "story",
+      "style": "town"
+    }
+  ]
+}

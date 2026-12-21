@@ -1,0 +1,248 @@
+================================================================================
+STICKMAN REMOTION PIPELINE — SETUP GUIDE FOR ANOTHER DEVICE
+================================================================================
+
+This folder (`pipeline\`) is a self-contained copy of the active articulated
+SVG stickman video-generation pipeline (Remotion 4.0.550 + Python 3.12 CLI),
+complete with visual storytelling rules (`docs\decisions.md`), rendered preview
+frames (`examples\style_frames\`), and all 3 ready-to-render
+`projects\*\episode.json` configs.
+
+--------------------------------------------------------------------------------
+1. TESTED HARDWARE & EXACT TOOL / PACKAGE VERSIONS
+--------------------------------------------------------------------------------
+Queried directly from the source machine when this package was created:
+
+  OS:            Microsoft Windows 11 Home Single Language (10.0.26300, 64-bit)
+  GPU / VRAM:    NVIDIA GeForce RTX 4050 Laptop GPU, 6141 MiB VRAM, driver 573.05
+  Shell:         Windows PowerShell 5.1 (no bash `&&` or `||` required)
+  Node.js:       v24.14.0  (package.json requires >=20.19.0 || >=22.13.0 || >=24)
+  npm:           11.9.0
+  Python:        3.12.10   (pyproject.toml requires >=3.12,<3.13)
+  FFmpeg:        9.1-full_build-www.gyan.dev
+  FFprobe:       9.1-full_build-www.gyan.dev
+
+Remotion headless browser (auto-downloaded on first render):
+  chrome-headless-shell  158.0.8127.2-remotion-v3
+
+npm packages (exact locked versions in remotion\package-lock.json):
+  dependencies:
+    @remotion/cli           4.0.550
+    @remotion/media         4.0.550
+    @remotion/transitions   4.0.550
+    react                   19.3.1
+    react-dom               19.3.1
+    remotion                4.0.550
+  devDependencies:
+    @remotion/eslint-config-flat  4.0.550
+    @types/react                  19.3.0
+    @types/web                    0.0.166
+    eslint                        10.15.0
+    prettier                      3.8.1
+    typescript                    5.9.3
+
+Python packages installed in source .venv (pip list):
+  REQUIRED by active Remotion CLI wrapper & audio generator:
+    PyYAML                  6.0.5
+    pydantic                2.14.4
+    pydantic_core           2.50.5
+    annotated-types         0.8.0
+    typing_extensions       4.16.0
+    typing-inspection       0.4.5
+    Pillow                  13.0.0   (listed in pyproject.toml dependencies)
+    numpy                   2.5.5    (needed only if running scripts\generate_audio_assets.py)
+  Optional / dev:
+    pytest                  9.2.0
+    pip                     26.3.1
+  Installed in source .venv for earlier experiments (NOT needed for Remotion):
+    pycairo                 1.29.2
+
+--------------------------------------------------------------------------------
+2. TOOLS NOT NEEDED (DO NOT WASTE TIME INSTALLING)
+--------------------------------------------------------------------------------
+None of the following are required by this active Remotion pipeline:
+  - Blender (earlier 3D experiment was superseded and excluded)
+  - ComfyUI / Stable Diffusion checkpoints / PyTorch / CUDA Toolkit
+  - Krita, OpenToonz, Audacity, Kdenlive
+  - pycairo (only used by legacy 2D Python raster adapters)
+  - yt-dlp, pyttsx3, edge_tts (no voiceover / no video downloading)
+  - TailwindCSS (Remotion project was scaffolded with --no-tailwind)
+  - Paid runtime APIs or API keys
+
+--------------------------------------------------------------------------------
+3. EXTERNAL DOWNLOADS & INSTALL COMMANDS (WINDOWS)
+--------------------------------------------------------------------------------
+Option A — winget (recommended):
+  winget install --id OpenJS.NodeJS.LTS -e
+  winget install --id Python.Python.3.12 -e
+  winget install --id Gyan.FFmpeg -e
+
+Official manual download URLs:
+  Node.js LTS:  https://nodejs.org/
+  Python 3.12:  https://www.python.org/downloads/
+  FFmpeg:       https://www.gyan.dev/ffmpeg/builds/  (add bin\ to PATH)
+
+Optional — install the Remotion Agent Skills plugin globally if desired
+(already bundled locally in pipeline\.agents\skills\ so no extra step needed):
+  git clone --depth 1 https://github.com/remotion-dev/antigravity-plugin <plugins-dir>\remotion
+
+After installing Node, Python, and FFmpeg, CLOSE and REOPEN PowerShell so PATH
+updates take effect.
+
+--------------------------------------------------------------------------------
+4. STEP-BY-STEP SETUP ON THE NEW DEVICE
+--------------------------------------------------------------------------------
+1. Copy the entire `pipeline\` folder to your target machine.
+   (If opening it in a new Antigravity chat, read `AGENTS.md` and
+   `docs\decisions.md`, plus `examples\style_frames\`, to keep the exact same
+   storytelling and visual style.)
+2. Open PowerShell inside `pipeline\`.
+3. Create the Python 3.12 virtual environment and install packages:
+     py -3.12 -m venv .venv
+     .\.venv\Scripts\python.exe -m pip install --upgrade pip
+     .\.venv\Scripts\python.exe -m pip install -e . numpy
+   (Note: Everything runs on CPU. No GPU-specific PyTorch/CUDA packages needed.)
+4. Install Remotion npm dependencies (exact versions from package-lock.json):
+     Set-Location remotion
+     npm ci
+     Set-Location ..
+5. Optional: copy `.env.example` to `.env` if you need custom FFmpeg/FFprobe paths.
+6. First-run browser download:
+   The very first `npx remotion render` automatically downloads Remotion's
+   bundled `chrome-headless-shell` (~100-150 MB). Let Remotion manage it; do
+   NOT pass `--browser-executable` unless you specifically need another browser.
+7. Run the environment check:
+     .\run.ps1 -Stage check
+   Note: `ComfyUI`, `Krita`, `OpenToonz`, `Audacity`, and `Kdenlive` will show
+   MISSING in `studio check` — that is expected and safe to ignore for Remotion.
+
+--------------------------------------------------------------------------------
+5. EXACT PIPELINE EXECUTION ORDER (SCRIPT -> VERIFIED MP4)
+--------------------------------------------------------------------------------
+1. Author or edit composition in `remotion\src\compositions\<Story>.tsx`
+   (reusing `src\stickman\`, `src\boxing\`, `src\standout\`) and register its
+   `<Composition id="..." durationInFrames={...} fps={30} width={1080} height={1920} />`
+   in `remotion\src\Root.tsx`.
+2. Create `projects\<episode_id>\episode.json`:
+     {
+       "episode_id": "<episode_id>",
+       "title": "Human Title",
+       "style": "remotion_stickman",
+       "composition_id": "<CompositionId>",
+       "moral": "One-line takeaway."
+     }
+3. (Optional) Add or regenerate WAV music & SFX under `remotion\public\`:
+     .\run.ps1 -Stage audio
+4. Run environment + TypeScript + render in one command:
+     .\run.ps1 -Stage all -Episode projects\<episode_id>\episode.json
+   Or run each stage separately:
+     .\run.ps1 -Stage check
+     .\run.ps1 -Stage typecheck
+     .\run.ps1 -Stage render -Episode projects\<episode_id>\episode.json
+   (To launch interactive preview: `.\run.ps1 -Stage studio`.)
+5. Extract keyframes with FFmpeg and visually inspect EVERY scene:
+     ffmpeg -y -ss 1.0 -i projects\<episode_id>\output\<episode_id>.mp4 -frames:v 1 -q:v 3 frame_01.jpg
+   Check: label overlap, edge cropping, prop-hand contact, floor alignment,
+   transition smoothness, audio sync, and framing. Fix and re-render before done.
+
+--------------------------------------------------------------------------------
+6. LESSONS LEARNED, BUG FIXES, GOTCHAS & BENCHMARKS
+--------------------------------------------------------------------------------
+Visual & Animation Lessons:
+  - Do NOT rely on flat per-frame line-segment drawing: the articulated SVG rig
+    (`remotion\src\stickman\Stickman.tsx`) with 2-bone analytical IK, torso/neck
+    tilt, expressive faces, rounded feet, ink outlines, and volume-preserving
+    squash/stretch looks dramatically better and stays consistent across scenes.
+  - Silent visual storytelling requires exaggerated anticipation, impact bursts,
+    shockwave rings, sweat drops, and choreographed camera moves (push-ins,
+    whip pans, macro zooms, impact shakes) — viewers must understand every beat
+    without voiceover.
+  - Keep floor reflections subtle (`opacity: 0.18` in `Stickman.tsx`).
+  - Camera zoom gotcha: NEVER zoom below `1.0` without overscanned sky/floor
+    rects (exposes black bars at viewport edges). Keep background rects wide
+    (`x={-260} width={1640}`).
+  - Transition gotcha: Using `slide` between two shots that share a static prop
+    (like a pedestal) duplicates the prop mid-transition. Use `fade` with short
+    timing (6–10 frames) for continuous arena scenes.
+  - Label & prop collision traps caught during inspection:
+    * Keep close-combat fighter separation wide enough so `OBSESSION` / `TALENT`
+      labels never overlap; use `fontSize: 18` with stroke `paintOrder="stroke"`.
+    * Place gym clocks and wall signs away from swinging heavy bags.
+    * Clip overhead robotic stamping arms beneath gantry sign boxes so piston
+      rails never draw on top of sign text.
+    * Widen scoreboard boxes (`536px`) so text like `NEW CHAMPION` has padding.
+    * Keep knockback landing X positions inside safe margins so labels don't crop.
+    * Roll background cloud seas down to `y=2140` so crane pans never expose sky
+      under clouds.
+  - Remotion markup gotcha: Drive all motion from `useCurrentFrame()` and
+    `interpolate()` / `spring()`. Do NOT use CSS transitions, CSS `@keyframes`,
+    or Tailwind animations (they will not render deterministically).
+
+Tooling & Path Gotchas:
+  - `agy` CLI may not be on PATH on Windows; the Remotion plugin installs cleanly
+    via `git clone https://github.com/remotion-dev/antigravity-plugin <plugins>\remotion`.
+  - Earlier `remotion_style.py` used `Path("remotion").resolve()` (depended on
+    cwd). This portable copy uses `(cfg.repo_root / "remotion").resolve()`.
+  - Windows PowerShell 5.1 does NOT support `&&` or `||` — use `;` and check
+    `$LASTEXITCODE`.
+  - `npm` packages `@remotion/transitions` and `@remotion/media` must match
+    `remotion` / `@remotion/cli` exactly (`4.0.550`).
+  - On Windows, pass `--is-production=false` for local test renders (matches
+    Remotion docs and `remotion_style.py`).
+  - Audio generation uses 48 kHz mono 16-bit PCM WAV with `np.tanh` soft
+    clipping so peaks never crackle.
+
+Observed Render-Time Benchmarks (RTX 4050 Laptop / Windows 11, 1080x1920 @ 30fps):
+  - DemoDuel (13.0s, 390 frames):             ~24s - 44s   (~3.87 MB MP4)
+  - ObsessionBeatsTalent (36.0s, 1080f):      ~55s - 56s   (~19.50 MB MP4)
+  - StandOutFromCrowd (42.0s, 1260 frames):   ~85s - 123s  (~26.59 MB MP4)
+  (First render is slightly slower due to bundling & browser startup.)
+
+  - Pre-bundled ready-to-render configs:
+    * `projects\remotion_demo\episode.json`          (`DemoDuel`, 13.0s)
+    * `projects\obsession_beats_talent\episode.json` (`ObsessionBeatsTalent`, 36.0s)
+    * `projects\stand_out_crowd\episode.json`        (`StandOutFromCrowd`, 42.0s)
+  - Full visual rules, pacing standards, and regression checklist:
+    `docs\decisions.md`.
+
+--------------------------------------------------------------------------------
+7. QUICK TROUBLESHOOTING TABLE
+--------------------------------------------------------------------------------
+  Symptom                                | Fix
+  ---------------------------------------+--------------------------------------
+  "Missing remotion\node_modules"        | cd remotion; npm ci
+  "npx not found on PATH"                | Install Node.js LTS & restart shell
+  "studio check" shows ComfyUI MISSING   | Safe to ignore; optional integration
+  "npm error" version mismatch           | Keep all @remotion/* at exact 4.0.550
+  "No module named numpy" on -Stage audio| .\.venv\Scripts\python.exe -m pip install numpy
+  First render stalls downloading Chrome | Wait for chrome-headless-shell download
+  Black edge visible during camera pan   | Keep zoom >= 1.0 & overscan bg rects
+  Overlapping character labels           | Increase fighter X gap / reduce fontSize
+  "tsc --noEmit" unused variable error   | Remove unused import (noUnusedLocals:true)
+
+--------------------------------------------------------------------------------
+8. END-TO-END VERIFICATION CHECKLIST
+--------------------------------------------------------------------------------
+  [ ] `node -v`, `npm -v`, `ffmpeg -version`, `ffprobe -version` all succeed
+  [ ] `.\.venv\Scripts\python.exe --version` prints Python 3.12.x
+  [ ] `remotion\node_modules` exists (installed via `npm ci`)
+  [ ] `.\run.ps1 -Stage typecheck` exits 0 with no TypeScript errors
+  [ ] `.\run.ps1 -Stage render -Episode projects\stand_out_crowd\episode.json`
+      produces `projects\stand_out_crowd\output\stand_out_crowd.mp4`
+  [ ] Keyframes extracted with FFmpeg visually show clear silhouettes, no edge
+      clipping, no overlapping labels, and clean audio playback in a media player
+
+--------------------------------------------------------------------------------
+9. THIRD-PARTY LICENSE & PUBLISHING REMINDER
+--------------------------------------------------------------------------------
+  - Remotion Agent Skills (`.agents\skills\`): MIT License
+    (preserved at `docs\remotion-plugin-LICENSE`).
+  - Remotion framework (`remotion\package.json`): Free for individuals and teams
+    of up to 3 people. Teams/companies of 4+ MUST obtain a Remotion Company
+    License: https://www.remotion.dev/docs/license/pricing
+  - Music & SFX (`remotion\public\music\`, `remotion\public\sfx\`): 100% locally
+    synthesized via Python/numpy. No third-party copyrighted audio is included.
+  - Fonts: System font stacks only (no bundled .ttf/.otf font files).
+  - Always check your target platform's terms and Remotion's licensing terms
+    before commercial publishing.
+================================================================================

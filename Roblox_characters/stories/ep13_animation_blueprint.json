@@ -1,0 +1,43 @@
+{
+  "episode": "ep13",
+  "title": "The Swap Book",
+  "genre": "horror",
+  "targetDurationSec": 60,
+  "format": { "width": 1080, "height": 1920, "fps": 30 },
+  "coreRule": "In this town, every missing person gets one page in the library. Say their name out loud, and whoever holds the book trades places with them.",
+  "characterBible": [
+    { "name": "maya", "role": "teen", "personality": "brave", "outfit": "2m4pqtf8fr", "hair": "8273742858", "palette": ["#b5282c", "#20242c"], "voiceProfile": "warm teen narrator (voice_warm_a)" },
+    { "name": "nora", "role": "kid", "personality": "sweet", "outfit": "5f3276g7xc", "hair": "12340233084", "palette": ["#3e84d6", "#ff9ac4"], "voiceProfile": "silent / reaction" },
+    { "name": "devon", "role": "teen", "personality": "nervous", "outfit": "3xnp5p8svd", "hair": "12342594369", "palette": ["#6a3cc4", "#181a20"], "voiceProfile": "dialogue cue via narrator" },
+    { "name": "vance", "role": "elder", "personality": "scheming", "outfit": "6836r5p5j8", "hair": "15828334167", "palette": ["#b78d5b", "#e8e8ee"], "voiceProfile": "dialogue cue via narrator" }
+  ],
+  "environments": [
+    { "name": "library", "build": "building:library:library", "mood": "cool mystery shafts, readable warm face fill" },
+    { "name": "living", "build": "building:apartment:living", "mood": "somber evening twilight, cool window fill" },
+    { "name": "office", "build": "building:office:office", "mood": "tense overhead fluorescent + muted shadow" }
+  ],
+  "scenes": [
+    { "beat": 1, "place": "library", "camera": "front/wide", "lighting": "cool mystery", "prop": "book (held by maya)", "expression": { "maya": "suspicion->curiosity" }, "sfx": "tick" },
+    { "beat": 2, "place": "library", "camera": "front/medium", "lighting": "cool mystery", "prop": "book (held by maya)", "expression": { "maya": "nervousness" }, "sfx": "whoosh" },
+    { "beat": 3, "place": "living", "camera": "front/wide", "lighting": "twilight somber", "prop": "empty couch", "expression": { "nora": "fear->shock" }, "sfx": "pop" },
+    { "beat": 4, "place": "library", "camera": "front/medium", "lighting": "warm highlight on book", "prop": "book (held by maya)", "expression": { "maya": "shock->determination" }, "sfx": "ting" },
+    { "beat": 5, "place": "library", "camera": "front/medium", "lighting": "cool tension", "prop": "book (held by maya)", "expression": { "devon": "fear", "maya": "confusion" }, "dialogue": "devon", "sfx": "click" },
+    { "beat": 6, "place": "library", "camera": "front/face", "lighting": "cool mystery", "prop": "book (held by maya)", "expression": { "maya": "suspicion->shock" }, "sfx": "tick" },
+    { "beat": 7, "place": "office", "camera": "front/wide", "lighting": "tense fluorescent", "prop": "desk roster", "expression": { "vance": "neutral->smirk", "maya": "suspicion" }, "sfx": "click" },
+    { "beat": 8, "place": "office", "camera": "front/medium", "lighting": "shadowed key", "prop": "desk roster", "expression": { "maya": "shock->fear" }, "sfx": "drop" },
+    { "beat": 9, "place": "library", "camera": "front/wide", "lighting": "backlit suspense", "prop": "book (held by maya)", "expression": { "vance": "anger", "maya": "fear", "devon": "fear" }, "sfx": "hit" },
+    { "beat": 10, "place": "library", "camera": "front/medium", "lighting": "tense side contrast", "prop": "book (held by maya)", "expression": { "vance": "anger", "maya": "nervousness" }, "dialogue": "vance", "sfx": "snap" },
+    { "beat": 11, "place": "library", "camera": "front/wide", "lighting": "high contrast action", "prop": "book (transfers maya->vance)", "expression": { "vance": "excitement->anger", "maya": "shock" }, "sfx": "whoosh2" },
+    { "beat": 12, "place": "library", "camera": "front/face", "lighting": "dramatic rim reveal", "prop": "book (held by vance)", "expression": { "maya": "determination" }, "sfx": "ting" },
+    { "beat": 13, "place": "library", "camera": "front/medium", "lighting": "climax flash build", "prop": "book (held by vance)", "expression": { "maya": "determination->anger", "vance": "shock" }, "dialogue": "maya", "sfx": "hit" },
+    { "beat": 14, "place": "library", "camera": "front/wide", "lighting": "relief warm fill", "prop": "book (dropped), nora appears", "expression": { "nora": "relief->happiness", "maya": "relief" }, "sfx": "pop" },
+    { "beat": 15, "place": "library", "camera": "front/face", "lighting": "deep eerie dusk", "prop": "book (open)", "expression": { "maya": "shock->fear", "nora": "fear" }, "sfx": "drop" }
+  ],
+  "productionAssetList": {
+    "outfits": ["2m4pqtf8fr", "5f3276g7xc", "3xnp5p8svd", "6836r5p5j8"],
+    "hairs": ["8273742858", "12340233084", "12342594369", "15828334167"],
+    "props": ["book"],
+    "music": "score",
+    "sfx": ["tick", "whoosh", "whoosh2", "pop", "ting", "click", "drop", "hit", "snap"]
+  }
+}

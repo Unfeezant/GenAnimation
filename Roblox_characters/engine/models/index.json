@@ -1,0 +1,2884 @@
+{
+ "sofa-9c0e7e": {
+  "title": "Sofa",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 2,
+   "y": 0.96,
+   "z": 1
+  },
+  "rigged": {},
+  "night": {
+   "cushion": {
+    "color": "#f7ebd6",
+    "intensity": 0.34,
+    "albedo": "#f8f4ef",
+    "findable": true,
+    "describe": "the crowned tops of the seat and back cushions — the palest, most upward-facing wool on the piece, so it holds warm lamplight longest."
+   },
+   "frame": {
+    "color": "#e6d6bc",
+    "intensity": 0.24,
+    "albedo": "#ece7e0",
+    "findable": true,
+    "describe": "the flat arm tops and the back frame rail, catching the same warm lamp a stop down from the cushions because the frame wool is a step darker."
+   },
+   "scatterFabric": {
+    "color": "#dcc9a8",
+    "intensity": 0.2,
+    "albedo": "#cfc3b0",
+    "findable": true,
+    "describe": "the two scatter cushions, lowest of the three because they sit down in the arm corners where a room lamp only grazes them."
+   }
+  },
+  "describe": "Plump wool-upholstered sofa on low tapered oak legs, 2m wide by 0.9m deep, loose back and seat cushions read as chunky rounded slabs, knob for two-seat, three-seat and a corner chaise return."
+ },
+ "breakout-sofa-module-1bb15e": {
+  "title": "Breakout Sofa Module",
+  "class": "prop",
+  "kit": "office-794453",
+  "size_m": {
+   "x": 1.6,
+   "y": 1.5,
+   "z": 0.8
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Modular breakout seat on a 0.8m grid at 0.42m seat height, with a piece knob (single seat, two-seat, corner, high-backed acoustic version) so pieces chain into islands and also serve reception."
+ },
+ "lounge-sofa-c34b3e": {
+  "title": "Lounge Sofa",
+  "class": "prop",
+  "kit": "university-959b66",
+  "size_m": {
+   "x": 2,
+   "y": 0.92,
+   "z": 1
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "A comfortable lounge sofa. Real-world scale at 2 x 0.92 x 1 m, 566 triangles on one material."
+ },
+ "lounge-armchair-5a72ca": {
+  "title": "Lounge Armchair",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 0.75,
+   "y": 0.79,
+   "z": 0.75
+  },
+  "rigged": {},
+  "night": {
+   "shellInner": {
+    "color": "#f0dfc6",
+    "intensity": 0.35,
+    "albedo": "#f8f4ef",
+    "findable": true,
+    "describe": "the lining: inner bowl, rim and seat pan. Catch faces, not a source — warm lamplight held on the pale upholstery inside the tub."
+   },
+   "cushion": {
+    "color": "#c99a44",
+    "intensity": 0.3,
+    "albedo": "#d9a02b",
+    "findable": true,
+    "describe": "the tops of both loose pads, catching the same warm lamp one stop down from the lining because the fabric is darker."
+   }
+  },
+  "describe": "Low-slung mid-century lounge armchair, distinct from the store's existing upright armchair: reclined shell seat with a separate loose seat pad, wide splayed walnut legs and a broad low back, 0.8m square footprint."
+ },
+ "low-media-unit-645e61": {
+  "title": "Low Media Unit",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 2,
+   "y": 0.45,
+   "z": 0.5
+  },
+  "rigged": {
+   "door-l": {
+    "axis": "y",
+    "range": [
+     0,
+     -100
+    ]
+   },
+   "door-r": {
+    "axis": "y",
+    "range": [
+     0,
+     100
+    ]
+   }
+  },
+  "night": null,
+  "describe": "2m wide, 0.45m tall low media console in walnut with two push-catch doors and an open cable bay, sized to carry the television, knob for legs or a plinth base and for closed doors or open shelving."
+ },
+ "alcove-bookcase-83894d": {
+  "title": "Alcove Bookcase",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1,
+   "y": 2.2,
+   "z": 0.67
+  },
+  "rigged": {
+   "door-l": {
+    "axis": "y",
+    "range": [
+     0,
+     -88
+    ]
+   },
+   "door-r": {
+    "axis": "y",
+    "range": [
+     0,
+     -70
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Built-in painted alcove bookcase exactly 1m wide and 2.2m tall to fit flush between wall segments on the grid, distinct from the store's freestanding bookshelf by its full-height fitted carcass and scribed plaster-matched sides."
+ },
+ "library-shelf-run-570904": {
+  "title": "Library Shelf Run",
+  "class": "prop",
+  "kit": "school-456eda",
+  "size_m": {
+   "x": 1,
+   "y": 1.5,
+   "z": 0.25
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "A 1m double-sided library shelving bay 1.5m tall with sloping display shelves at the top, an end panel and rows of books as banded blocks at varied lean and depth, with a piece knob for a run bay, an end bay with a finished panel and a low junior-height bay."
+ },
+ "floor-houseplant-8fad17": {
+  "title": "Floor Houseplant",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 0.82,
+   "y": 1.5,
+   "z": 0.75
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Large potted indoor houseplant up to 1.6m tall in a matte ceramic pot, broad flat-shaded leaves on visible stems, knob for species read from broad-leaf fig to strappy palm to compact bushy, and for pot size."
+ },
+ "potted-olive-tree-7eee05": {
+  "title": "Potted Olive Tree",
+  "class": "prop",
+  "kit": "modern-restaurant-cafe-01ea4c",
+  "size_m": {
+   "x": 1.42,
+   "y": 2,
+   "z": 1.22
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Slim potted olive tree for the terrace: a tapered terracotta or concrete pot, gnarled short trunk and two or three faceted silver-green canopy clumps at 2m overall; knobs for height, canopy fullness and pot material; canopy tips take the kit breeze."
+ },
+ "arc-floor-lamp-fa0b5f": {
+  "title": "Arc Floor Lamp",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 0.48,
+   "y": 1.7,
+   "z": 0.48
+  },
+  "rigged": {
+   "shade": {
+    "axis": "z",
+    "range": [
+     0,
+     22
+    ]
+   },
+   "reading-head": {
+    "axis": "y",
+    "range": [
+     0,
+     -45
+    ]
+   }
+  },
+  "night": {
+   "diffuser": {
+    "color": "#ffd9a0",
+    "intensity": 1,
+    "albedo": "#ece7e0",
+    "findable": true,
+    "describe": "every lens — the big drum's mouth, the reading cylinder's, and the indicator in the foot switch on the base"
+   },
+   "linen": {
+    "color": "#ffd9a0",
+    "intensity": 0.55,
+    "albedo": "#f3eee8",
+    "findable": true,
+    "describe": "the linen drum glowing translucent-warm around the source inside it"
+   },
+   "readShade": {
+    "color": "#ffd9a0",
+    "intensity": 0.5,
+    "albedo": null,
+    "findable": false,
+    "describe": "the smoked reading cylinder lit from within"
+   },
+   "switch": {
+    "color": "#ffd9a0",
+    "intensity": 0.85,
+    "albedo": "#faf8f3",
+    "findable": true,
+    "describe": "the pearl on/off button on the stem, lit to say the lamp is switched on"
+   }
+  },
+  "describe": "Slim brushed-brass floor lamp with a weighted disc base and an arcing stem carrying a linen drum shade out over the sofa at 1.7m; knob for arc, straight-stem and adjustable reading head, and an on/off emissive knob."
+ },
+ "sideboard-dd343b": {
+  "title": "Sideboard",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1.5,
+   "y": 0.85,
+   "z": 0.5
+  },
+  "rigged": {
+   "door-1": {
+    "axis": "x",
+    "range": [
+     0,
+     0.2
+    ],
+    "type": "slide"
+   },
+   "door-2": {
+    "axis": "x",
+    "range": [
+     0,
+     0.2
+    ],
+    "type": "slide"
+   },
+   "door-3": {
+    "axis": "x",
+    "range": [
+     0,
+     -0.2
+    ],
+    "type": "slide"
+   },
+   "door-h-1": {
+    "axis": "y",
+    "range": [
+     0,
+     -95
+    ]
+   },
+   "door-h-2": {
+    "axis": "y",
+    "range": [
+     0,
+     -95
+    ]
+   },
+   "door-h-3": {
+    "axis": "y",
+    "range": [
+     0,
+     95
+    ]
+   }
+  },
+  "night": null,
+  "describe": "1.6m wide, 0.85m tall walnut sideboard on splayed legs with sliding or hinged fronts and slim recessed pulls, knob for two or three bays and for solid, slatted or two-tone accent fronts."
+ },
+ "chest-of-drawers-cbe3e7": {
+  "title": "Chest of Drawers",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1,
+   "y": 0.85,
+   "z": 0.6
+  },
+  "rigged": {
+   "drawer-1": {
+    "axis": "z",
+    "range": [
+     0,
+     0.24
+    ],
+    "type": "slide"
+   },
+   "drawer-2": {
+    "axis": "z",
+    "range": [
+     0,
+     0.24
+    ],
+    "type": "slide"
+   },
+   "drawer-3": {
+    "axis": "z",
+    "range": [
+     0,
+     0.24
+    ],
+    "type": "slide"
+   },
+   "drawer-4": {
+    "axis": "z",
+    "range": [
+     0,
+     0.24
+    ],
+    "type": "slide"
+   },
+   "drawer-5": {
+    "axis": "z",
+    "range": [
+     0,
+     0.24
+    ],
+    "type": "slide"
+   }
+  },
+  "night": null,
+  "describe": "1m wide, 0.85m tall chest of four graduated drawers in pale oak with round brass knobs and slim splayed legs, knob for three, four or five drawers and one drawer pulled part open."
+ },
+ "bedside-table-3f2b80": {
+  "title": "Bedside Table",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 0.5,
+   "y": 0.55,
+   "z": 0.45
+  },
+  "rigged": {
+   "drawer": {
+    "axis": "z",
+    "range": [
+     0,
+     0.26
+    ],
+    "type": "slide"
+   },
+   "drawer-2": {
+    "axis": "z",
+    "range": [
+     0,
+     0.26
+    ],
+    "type": "slide"
+   }
+  },
+  "night": null,
+  "describe": "0.45m square bedside table at 0.55m high with a single drawer and an open lower cubby, slim tapered legs, knob for drawer or open front and oak or painted body with a brass pull."
+ },
+ "bed-6e10e8": {
+  "title": "Bed",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1.5,
+   "y": 1.05,
+   "z": 2.25
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Bed with a padded linen headboard, low oak frame and a plump duvet with pillows read as soft rounded slabs, knob for single, double and king footprints on the grid and from crisply made to slept-in with the duvet thrown back."
+ },
+ "wardrobe-f3b2f2": {
+  "title": "Wardrobe",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1,
+   "y": 2.1,
+   "z": 0.6
+  },
+  "rigged": {
+   "door-l": {
+    "axis": "y",
+    "range": [
+     0,
+     -100
+    ]
+   },
+   "door-r": {
+    "axis": "y",
+    "range": [
+     0,
+     100
+    ]
+   },
+   "drawer": {
+    "axis": "z",
+    "range": [
+     0,
+     0.42
+    ],
+    "type": "slide"
+   }
+  },
+  "night": null,
+  "describe": "1m wide, 0.6m deep, 2.1m tall wardrobe snapping to the grid, flat painted doors with a slim brass edge pull and a recessed plinth, knob for one or two door bays and for a closed front or one door open on hanging clothes."
+ },
+ "office-desk-021eb3": {
+  "title": "Office Desk",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1.4,
+   "y": 0.75,
+   "z": 0.7
+  },
+  "rigged": {
+   "drawer": {
+    "axis": "z",
+    "range": [
+     0,
+     0.3
+    ],
+    "type": "slide"
+   },
+   "ped-drawer-upper": {
+    "axis": "z",
+    "range": [
+     0,
+     0.32
+    ],
+    "type": "slide"
+   },
+   "ped-drawer-lower": {
+    "axis": "z",
+    "range": [
+     0,
+     0.32
+    ],
+    "type": "slide"
+   }
+  },
+  "night": null,
+  "describe": "1.4x0.7m home office desk at 0.75m high, oak top on a slim painted frame with a shallow pencil drawer and a rear cable slot, knob for a plain frame, a two-drawer pedestal or a compact 1m corner-of-the-room size."
+ },
+ "fridge-freezer-fb9b5a": {
+  "title": "Fridge Freezer",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 0.6,
+   "y": 1.9,
+   "z": 0.65
+  },
+  "rigged": {
+   "door-fridge": {
+    "axis": "y",
+    "range": [
+     0,
+     -40
+    ]
+   },
+   "door-freezer": {
+    "axis": "y",
+    "range": [
+     0,
+     -85
+    ]
+   }
+  },
+  "night": {
+   "cavity": {
+    "color": "#ffd9a0",
+    "intensity": 0.6,
+    "albedo": "#f8f4ef",
+    "findable": true,
+    "describe": "the cabinet lamp spilling out of an open door"
+   }
+  },
+  "describe": "0.6x0.65m tall fridge freezer at 1.9m high, brushed metal doors with a recessed handle channel and a split at two-thirds height, knob for freestanding or panelled-in front and door open or shut."
+ },
+ "base-cabinet-run-71d050": {
+  "title": "Base Cabinet Run",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1,
+   "y": 0.85,
+   "z": 0.6
+  },
+  "rigged": {
+   "door-l": {
+    "axis": "y",
+    "range": [
+     0,
+     -85
+    ]
+   },
+   "door-r": {
+    "axis": "y",
+    "range": [
+     0,
+     85
+    ]
+   },
+   "door-l2": {
+    "axis": "y",
+    "range": [
+     0,
+     -85
+    ]
+   },
+   "door-r2": {
+    "axis": "y",
+    "range": [
+     0,
+     85
+    ]
+   },
+   "drawer-1": {
+    "axis": "z",
+    "range": [
+     0,
+     0.42
+    ],
+    "type": "slide"
+   },
+   "drawer-2": {
+    "axis": "z",
+    "range": [
+     0,
+     0.42
+    ],
+    "type": "slide"
+   },
+   "drawer-3": {
+    "axis": "z",
+    "range": [
+     0,
+     0.42
+    ],
+    "type": "slide"
+   },
+   "drawer-4": {
+    "axis": "z",
+    "range": [
+     0,
+     0.42
+    ],
+    "type": "slide"
+   },
+   "drawer-5": {
+    "axis": "z",
+    "range": [
+     0,
+     0.42
+    ],
+    "type": "slide"
+   },
+   "drawer-6": {
+    "axis": "z",
+    "range": [
+     0,
+     0.42
+    ],
+    "type": "slide"
+   }
+  },
+  "night": null,
+  "describe": "1m wide, 0.85m tall, 0.6m deep kitchen base cabinet with a recessed plinth and flat painted doors, butts into runs on the grid, knob for two doors, three drawers or an open bay; excludes the worktop, which is its own part."
+ },
+ "worktop-run-643552": {
+  "title": "Worktop Run",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1,
+   "y": 0.15,
+   "z": 0.62
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "1m long, 0.62m deep worktop slab 0.04m thick with a small front overhang and rounded front edge, sits at 0.9m on base cabinets and tiles end to end, knob for oak, pale stone and dark stone with an end-return corner value."
+ },
+ "kitchen-sink-7ea438": {
+  "title": "Kitchen Sink",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1,
+   "y": 0.56,
+   "z": 0.5
+  },
+  "rigged": {
+   "tap-spout": {
+    "axis": "y",
+    "range": [
+     0,
+     80
+    ]
+   },
+   "tap-lever": {
+    "axis": "x",
+    "range": [
+     0,
+     -34
+    ]
+   }
+  },
+  "night": null,
+  "describe": "1m wide sink module dropping into a worktop run: deep ceramic basin with a slim brushed brass mixer tap and a shallow drainer, knob for single or double bowl and for a flush undermount or a proud belfast front."
+ },
+ "vanity-basin-unit-3becd9": {
+  "title": "Vanity Basin Unit",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1,
+   "y": 1.03,
+   "z": 0.5
+  },
+  "rigged": {
+   "door-l": {
+    "axis": "y",
+    "range": [
+     0,
+     -85
+    ]
+   },
+   "door-r": {
+    "axis": "y",
+    "range": [
+     0,
+     85
+    ]
+   },
+   "door-c": {
+    "axis": "y",
+    "range": [
+     0,
+     -85
+    ]
+   },
+   "tap": {
+    "axis": "y",
+    "range": [
+     0,
+     80
+    ]
+   },
+   "tap-lever": {
+    "axis": "x",
+    "range": [
+     0,
+     -38
+    ]
+   }
+  },
+  "night": null,
+  "describe": "1m wide vanity at 0.85m high, painted cabinet with two doors under a ceramic basin and a brushed brass mixer tap, knob for a countertop bowl or an inset basin and for a cabinet or open timber shelf below."
+ },
+ "locker-bank-1784b8": {
+  "title": "Locker Bank",
+  "class": "prop",
+  "kit": "school-456eda",
+  "size_m": {
+   "x": 1,
+   "y": 1.8,
+   "z": 0.5
+  },
+  "rigged": {
+   "door": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   }
+  },
+  "night": null,
+  "describe": "A bank of six pupil lockers in one carcass, 1x0.45m and 1.8m tall, with a door knob for all shut, one ajar and one missing showing an empty compartment, ageing from grey painted steel with a hasp and a vent slot to powder-coated colour doors with a coded lock."
+ },
+ "teaching-board-7ba611": {
+  "title": "Teaching Board",
+  "class": "prop",
+  "kit": "school-456eda",
+  "size_m": {
+   "x": 3,
+   "y": 1.15,
+   "z": 0.18
+  },
+  "rigged": {
+   "board-leaf": {
+    "axis": "y",
+    "range": [
+     0,
+     0.24
+    ],
+    "type": "slide"
+   }
+  },
+  "night": {
+   "screen": {
+    "color": "#f3f4f5",
+    "intensity": 0.85,
+    "albedo": null,
+    "findable": false,
+    "describe": "the interactive flat panel lit cool white behind its own glass; built only at surface: interactive, with the work blocks reading dark against it"
+   }
+  },
+  "describe": "Front-of-class board spanning a full 3m teaching bay and mounted flat to the wall at 0.9m sill, with a surface knob from a green roller chalkboard in a timber frame with a chalk tray to a white dry-wipe panel to a lit flat interactive panel with a slim bezel."
+ },
+ "teacher-s-desk-381eeb": {
+  "title": "Teacher's Desk",
+  "class": "prop",
+  "kit": "school-456eda",
+  "size_m": {
+   "x": 1.4,
+   "y": 0.78,
+   "z": 0.7
+  },
+  "rigged": {
+   "drawer-top": {
+    "axis": "z",
+    "range": [
+     0,
+     0.3
+    ],
+    "type": "slide"
+   },
+   "door": {
+    "axis": "y",
+    "range": [
+     0,
+     100
+    ]
+   }
+  },
+  "night": null,
+  "describe": "A 1.4x0.7m teacher's desk at 0.75m with a modesty panel and a pedestal of drawers, ageing from a varnished oak desk with a chalk ledge and a bell push to a laminate top with a cable grommet and a cupboard end."
+ },
+ "glass-door-drinks-fridge-21f077": {
+  "title": "Glass-Door Drinks Fridge",
+  "class": "prop",
+  "kit": "modern-restaurant-cafe-01ea4c",
+  "size_m": {
+   "x": 0.8,
+   "y": 1.9,
+   "z": 0.78
+  },
+  "rigged": {
+   "door-r": {
+    "axis": "y",
+    "range": [
+     0,
+     100
+    ]
+   },
+   "door-l": {
+    "axis": "y",
+    "range": [
+     0,
+     -100
+    ]
+   }
+  },
+  "night": {
+   "interior": {
+    "color": "#fff4dc",
+    "intensity": 0.8,
+    "albedo": "#f8f5ef",
+    "findable": true,
+    "describe": "the lit cabinet liner behind the glass, glowing warm white around the stock"
+   },
+   "sign": {
+    "color": "#fff9ed",
+    "intensity": 1,
+    "albedo": "#f8f1e7",
+    "findable": true,
+    "describe": "the backlit header sign box over the door"
+   }
+  },
+  "describe": "Upright commercial glass-door drinks fridge in a slim stainless case with a lit interior, wire shelves of bottles and cans and a branded header panel, distinct from the domestic fridge freezer already in the catalogue; knobs for door count (one, two)."
+ },
+ "kitchen-bin-ac6752": {
+  "title": "Kitchen Bin",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 0.35,
+   "y": 0.57,
+   "z": 0.4
+  },
+  "rigged": {
+   "lid": {
+    "axis": "x",
+    "range": [
+     0,
+     -78
+    ]
+   },
+   "pedal": {
+    "axis": "x",
+    "range": [
+     0,
+     20
+    ]
+   }
+  },
+  "night": null,
+  "describe": "0.35m wide domestic pedal bin in brushed metal with a soft-close lid and a foot pedal, indoor scale and finish unlike the store's outdoor street bins, knob for round or rectangular body and lid closed or tipped open."
+ },
+ "wastepaper-bin-8f76b5": {
+  "title": "Wastepaper Bin",
+  "class": "prop",
+  "kit": "office-794453",
+  "size_m": {
+   "x": 0.28,
+   "y": 0.34,
+   "z": 0.28
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Small under-desk wastepaper bin 0.28m across, with a form knob (perforated mesh cylinder, moulded putty plastic tub, black powder-coated cone) and a fill knob from empty to crumpled paper heaped over the rim."
+ },
+ "bath-fad968": {
+  "title": "Bath",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1.75,
+   "y": 0.67,
+   "z": 0.75
+  },
+  "rigged": {
+   "handle-l": {
+    "axis": "y",
+    "range": [
+     0,
+     -45
+    ]
+   },
+   "handle-r": {
+    "axis": "y",
+    "range": [
+     0,
+     45
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Matte ceramic bath, 1.7x0.75m and 0.55m tall, with a knob for a built-in panelled tub against a wall, a freestanding roll-top on small feet and a corner-fitted value."
+ },
+ "toilet-2edbd9": {
+  "title": "Toilet",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 0.4,
+   "y": 0.8,
+   "z": 0.7
+  },
+  "rigged": {
+   "seat": {
+    "axis": "x",
+    "range": [
+     0,
+     -76
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Matte ceramic close-coupled toilet, 0.4m wide by 0.7m deep, chunky rounded pan with a seat lid and a brass flush plate, knob for close-coupled cistern or a wall-hung pan on a boxed duct."
+ },
+ "banquette-bench-run-8e972f": {
+  "title": "Banquette Bench Run",
+  "class": "prop",
+  "kit": "modern-restaurant-cafe-01ea4c",
+  "size_m": {
+   "x": 2,
+   "y": 1.15,
+   "z": 0.68
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Modular 2m fixed banquette seating in buttoned upholstery on a recessed plinth with a high padded back, carrying a piece knob (straight run, inside corner, outside corner, end with a return arm) and a back-height knob (low, seat-back, full booth screen)."
+ },
+ "sit-stand-desk-3ff7b8": {
+  "title": "Sit-Stand Desk",
+  "class": "prop",
+  "kit": "office-794453",
+  "size_m": {
+   "x": 1.6,
+   "y": 0.72,
+   "z": 0.8
+  },
+  "rigged": {},
+  "night": {
+   "display": {
+    "color": "#edf6ff",
+    "intensity": 0.5,
+    "albedo": "#4c5866",
+    "findable": true,
+    "describe": "the cool-white height readout on the control paddle, a standby glow"
+   }
+  },
+  "describe": "Single 1.6x0.8m sit-stand desk on a two-stage telescopic column frame with a height knob running 0.68m seated to 1.15m standing, a control paddle on the front edge, and a cable basket lug under the rear rail."
+ },
+ "bench-desk-module-23c16f": {
+  "title": "Bench Desk Module",
+  "class": "prop",
+  "kit": "office-794453",
+  "size_m": {
+   "x": 1.6,
+   "y": 0.72,
+   "z": 1.6
+  },
+  "rigged": {
+   "drawer-p": {
+    "axis": "z",
+    "range": [
+     0,
+     0.16
+    ],
+    "type": "slide"
+   },
+   "drawer-n": {
+    "axis": "z",
+    "range": [
+     0,
+     -0.16
+    ],
+    "type": "slide"
+   }
+  },
+  "night": null,
+  "describe": "Back-to-back bench desk module 1.6m wide and 1.6m deep at 0.72m top height, sharing a steel A-frame leg so modules butt end to end into unbroken rows, with a leg knob (chrome cantilever, white powder coat, black steel) and a top knob."
+ },
+ "office-coffee-machine-9da5e6": {
+  "title": "Office Coffee Machine",
+  "class": "prop",
+  "kit": "office-794453",
+  "size_m": {
+   "x": 0.35,
+   "y": 0.56,
+   "z": 0.4
+  },
+  "rigged": {
+   "hopper-lid": {
+    "axis": "x",
+    "range": [
+     0,
+     -105
+    ]
+   },
+   "drip-tray": {
+    "axis": "z",
+    "range": [
+     0,
+     0.13
+    ],
+    "type": "slide"
+   }
+  },
+  "night": {
+   "button": {
+    "color": "#f2f7ff",
+    "intensity": 0.55,
+    "albedo": "#f5f2ec",
+    "findable": true,
+    "describe": "the backlit drink keys on the control plate, the machine's standby glow"
+   }
+  },
+  "describe": "Countertop bean-to-cup office coffee machine 0.35m wide with a bean hopper, a twin spout, a drip tray and a button panel, with a period knob from a boxy beige filter jug machine to a black-and-steel bean-to-cup unit."
+ },
+ "coffee-table-acc698": {
+  "title": "Coffee Table",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1.2,
+   "y": 0.4,
+   "z": 0.6
+  },
+  "rigged": {
+   "drawer": {
+    "axis": "z",
+    "range": [
+     0,
+     0.3
+    ],
+    "type": "slide"
+   }
+  },
+  "night": {
+   "topWood": {
+    "color": "#6e5637",
+    "intensity": 0.22,
+    "albedo": "#e3cba5",
+    "findable": true,
+    "describe": "the oak top is the surface a room lamp pools on after dark; a warm unlit sheen, not an emitter"
+   },
+   "brass": {
+    "color": "#7c6122",
+    "intensity": 0.3,
+    "albedo": "#c9a24b",
+    "findable": true,
+    "describe": "brushed brass legs pick up and hold the same warm lamp light low down"
+   }
+  },
+  "describe": "1.2x0.6m low oak coffee table at 0.4m high with a chamfered top and an optional lower magazine shelf, knob for round or rectangular top and for hairpin brass or solid timber legs."
+ },
+ "dining-table-7af83a": {
+  "title": "Dining Table",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1.8,
+   "y": 0.75,
+   "z": 0.9
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "1.8x0.9m oak dining table at 0.75m high with a chamfered top and square tapered legs set in from the corners, knob for four-seat, six-seat and round tops and for oak or walnut with a painted underframe."
+ },
+ "dining-chair-530532": {
+  "title": "Dining Chair",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 0.45,
+   "y": 0.86,
+   "z": 0.45
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "0.45m square dining chair with a shaped timber back, a linen-padded seat and round splayed legs, knob for spindle back, solid back and an upholstered fully padded version."
+ },
+ "area-rug-5c56e2": {
+  "title": "Area Rug",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 2,
+   "y": 0.12,
+   "z": 1.5
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Flat woven wool rug, 0.02m thick with a slightly irregular soft-cornered outline, in 2x1.5m and 3x2m sizes on a knob; pattern knob for plain, bordered and a simple geometric field in the colourway accent, plus a lived-in axis from flat to rucked at one corner."
+ },
+ "wool-rug-ab2bd1": {
+  "title": "Wool Rug",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 2,
+   "y": 0.02,
+   "z": 3.16
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "2x3m flat wool rug, 0.02m thick with a slightly irregular soft-edged outline and a short fringe option, knob for plain, wide border and simple geometric accent pattern, plus a smaller 1x2m runner value."
+ },
+ "framed-wall-art-d2c8a2": {
+  "title": "Framed Wall Art",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 0.51,
+   "y": 0.7,
+   "z": 0.06
+  },
+  "rigged": {},
+  "night": {
+   "frameColor": {
+    "color": "#ffd9a0",
+    "intensity": 0.55,
+    "albedo": "#c9a24b",
+    "findable": true,
+    "describe": "the moulding, the one thing on the front that glints — it catches the room's lamps along its flat face and again down the splayed reveal"
+   },
+   "brass": {
+    "color": "#ffd9a0",
+    "intensity": 0.4,
+    "albedo": "#e0c078",
+    "findable": true,
+    "describe": "the hanging plate and turn buttons on the back, picking up whatever light gets behind the frame"
+   },
+   "mat": {
+    "color": "#ffd9a0",
+    "intensity": 0.3,
+    "albedo": "#faf8f3",
+    "findable": true,
+    "describe": "the mount board, holding a low warm wash so the white margin still reads"
+   },
+   "artInk": {
+    "color": "#ffd9a0",
+    "intensity": 0.18,
+    "albedo": "#c4623f",
+    "findable": true,
+    "describe": "the print itself, going quiet after dark"
+   }
+  },
+  "describe": "Slim-framed wall picture hung flat against a wall segment, 0.06m deep, knob for portrait, landscape and small square sizes and for oak, painted or brass frames with simple blocked abstract art faces."
+ },
+ "flat-screen-television-97b1f3": {
+  "title": "Flat Screen Television",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 1.1,
+   "y": 0.82,
+   "z": 0.25
+  },
+  "rigged": {},
+  "night": {
+   "screen": {
+    "color": "#e3e6e4",
+    "intensity": 0.85,
+    "albedo": "#5e5851",
+    "findable": true,
+    "describe": "the picture, lighting the room from the screen face"
+   },
+   "led": {
+    "color": "#e0c078",
+    "intensity": 1,
+    "albedo": "#e0c078",
+    "findable": true,
+    "describe": "standby lamp on the bottom bezel"
+   }
+  },
+  "describe": "1.1m wide flat screen television on a slim central foot, thin dark bezel with a matte grey screen face, knob for screen size and for a foot stand or a wall-mount bracket back."
+ },
+ "hospital-bed-31132d": {
+  "title": "Hospital Bed",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 2.1,
+   "y": 1.13,
+   "z": 1
+  },
+  "rigged": {
+   "wheel-fl": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "wheel-fr": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "wheel-rl": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "wheel-rr": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "backrest": {
+    "axis": "z",
+    "range": [
+     0,
+     -35
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Adjustable ward bed about 2.1x1m, articulated mattress deck with a backrest raise knob from flat to sitting, drop-down side rails with an up/down knob, moulded head and foot boards, and four braked castors."
+ },
+ "iv-drip-stand-20ab17": {
+  "title": "IV Drip Stand",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 0.63,
+   "y": 1.78,
+   "z": 0.56
+  },
+  "rigged": {
+   "caster-1": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-1": {
+    "axis": "z",
+    "range": [
+     0,
+     200
+    ]
+   },
+   "caster-2": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-2": {
+    "axis": "z",
+    "range": [
+     0,
+     200
+    ]
+   },
+   "caster-3": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-3": {
+    "axis": "z",
+    "range": [
+     0,
+     200
+    ]
+   },
+   "caster-4": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-4": {
+    "axis": "z",
+    "range": [
+     0,
+     200
+    ]
+   },
+   "caster-5": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-5": {
+    "axis": "z",
+    "range": [
+     0,
+     200
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Slim wheeled infusion stand about 1.8m tall, five-star castor base, telescopic column with a height knob, hook cross at the top carrying one to three fluid bags, and an optional clamp-on pump box."
+ },
+ "privacy-curtain-panel-1e1593": {
+  "title": "Privacy Curtain Panel",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 2,
+   "y": 2.7,
+   "z": 0.54
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Cubicle curtain on a ceiling track spanning exactly 2m so runs follow the wall modules, mesh header band above a pleated drop to 0.3m off the floor, with a drawn / bunched-open knob and a plain or patterned fabric knob."
+ },
+ "bed-head-service-panel-67f6f6": {
+  "title": "Bed Head Service Panel",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 1.6,
+   "y": 0.85,
+   "z": 0.25
+  },
+  "rigged": {
+   "handset": {
+    "axis": "y",
+    "range": [
+     0,
+     0.09
+    ],
+    "type": "slide"
+   }
+  },
+  "night": {
+   "lamp": {
+    "color": "#ffe6bd",
+    "intensity": 0.7,
+    "albedo": "#d9dfe3",
+    "findable": true,
+    "describe": "the bed-head reading lamp behind its acrylic diffuser panel — a warm, soft strip the length of the unit, the only thing on a ward wall still lit at night"
+   }
+  },
+  "describe": "Wall-mounted horizontal service trunking panel about 1.6m wide for the head of a bed, with oxygen and vacuum outlets, sockets, a nurse-call handset and a lamp cowl, plus a single-bed / double-bay width knob."
+ },
+ "vital-signs-monitor-632560": {
+  "title": "Vital Signs Monitor",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 0.64,
+   "y": 1.4,
+   "z": 0.44
+  },
+  "rigged": {
+   "wheel-fl": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "wheel-fr": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "wheel-rl": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "wheel-rr": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "screen-head": {
+    "axis": "x",
+    "range": [
+     0,
+     -24
+    ]
+   }
+  },
+  "night": {
+   "screen": {
+    "color": "#8fd3c2",
+    "intensity": 0.9,
+    "albedo": "#1a1f26",
+    "findable": true,
+    "describe": "mint vitals trace on the main display and the control fascia panel"
+   }
+  },
+  "describe": "Rolling patient monitor about 1.4m tall, screen head on a tilting arm over a slim column and castor base, coiled cuff and probe leads on a side hook, with a wall-bracket / trolley mount knob and a screen-on/off knob."
+ },
+ "wheelchair-0584dc": {
+  "title": "Wheelchair",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 0.67,
+   "y": 1.08,
+   "z": 0.98
+  },
+  "rigged": {
+   "wheel-l": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "wheel-r": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "swivel-l": {
+    "axis": "y",
+    "range": [
+     0,
+     180
+    ]
+   },
+   "swivel-r": {
+    "axis": "y",
+    "range": [
+     0,
+     180
+    ]
+   },
+   "castor-l": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "castor-r": {
+    "axis": "x",
+    "range": [
+     0,
+     150
+    ]
+   },
+   "backrest": {
+    "axis": "x",
+    "range": [
+     0,
+     70
+    ]
+   },
+   "footrest-l": {
+    "axis": "y",
+    "range": [
+     0,
+     80
+    ]
+   },
+   "footrest-r": {
+    "axis": "y",
+    "range": [
+     0,
+     -80
+    ]
+   },
+   "plate-l": {
+    "axis": "x",
+    "range": [
+     0,
+     -80
+    ]
+   },
+   "plate-r": {
+    "axis": "x",
+    "range": [
+     0,
+     -80
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Folding transit wheelchair about 1.1m tall, padded seat and back, large spoked rear wheels and small castors, swing-away footplates with an up/down knob, and push handles."
+ },
+ "waiting-room-chair-5e20cc": {
+  "title": "Waiting Room Chair",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 0.6,
+   "y": 0.81,
+   "z": 0.51
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Single beam-mounted waiting chair about 0.8m tall and 0.6m wide, moulded seat and back on a steel beam foot with stub ends that align when copies are placed side by side to read as a row, plus an armrest on/off knob."
+ },
+ "medicine-cabinet-a9f13d": {
+  "title": "Medicine Cabinet",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 0.62,
+   "y": 0.9,
+   "z": 0.29
+  },
+  "rigged": {
+   "door-r": {
+    "axis": "y",
+    "range": [
+     0,
+     100
+    ]
+   },
+   "door-l": {
+    "axis": "y",
+    "range": [
+     0,
+     -100
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Wall-mounted lockable drug cupboard about 0.9m tall, twin doors with a keypad plate and a red controlled-drugs strip, mounted at 1.2m, with a doors open/closed knob showing stacked boxes and bottles inside."
+ },
+ "examination-couch-1ab5b9": {
+  "title": "Examination Couch",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 1.99,
+   "y": 1.16,
+   "z": 0.95
+  },
+  "rigged": {
+   "backrest": {
+    "axis": "z",
+    "range": [
+     0,
+     -25
+    ]
+   },
+   "paper-roll": {
+    "axis": "z",
+    "range": [
+     0,
+     120
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Consulting room couch about 1.9x0.65m, padded vinyl top on a boxy base with a paper roll holder at the head, adjustable backrest knob and a step-out footstool tucked under one end."
+ },
+ "operating-table-af1a83": {
+  "title": "Operating Table",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 2,
+   "y": 0.95,
+   "z": 1.12
+  },
+  "rigged": {
+   "deck": {
+    "axis": "z",
+    "range": [
+     0,
+     12
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Sectional operating table about 2m long, segmented padded top on a heavy pedestal column, arm boards out to the sides with a fold knob, and a flat / head-down tilt and height knob."
+ },
+ "surgical-light-7628dd": {
+  "title": "Surgical Light",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 1.05,
+   "y": 1.03,
+   "z": 0.78
+  },
+  "rigged": {
+   "turntable": {
+    "axis": "y",
+    "range": [
+     0,
+     135
+    ]
+   },
+   "head-tilt": {
+    "axis": "x",
+    "range": [
+     0,
+     45
+    ]
+   }
+  },
+  "night": {
+   "lens": {
+    "color": "#f6f9ff",
+    "intensity": 1,
+    "albedo": "#46505a",
+    "findable": true,
+    "describe": "cold LED array behind the spider, throwing straight down onto the table"
+   }
+  },
+  "describe": "Ceiling-mounted theatre light, dished multi-lamp head about 0.8m across on a double jointed arm dropping from a ceiling boss, with an aim knob across the table and a single / twin head knob."
+ },
+ "crash-cart-201b46": {
+  "title": "Crash Cart",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 0.63,
+   "y": 1.06,
+   "z": 0.73
+  },
+  "rigged": {
+   "drawer-1": {
+    "axis": "z",
+    "range": [
+     0,
+     0.09
+    ],
+    "type": "slide"
+   }
+  },
+  "night": {
+   "screen": {
+    "color": "#7ff0ff",
+    "intensity": 0.7,
+    "albedo": "#14395c",
+    "findable": true,
+    "describe": "defibrillator ECG display backlight"
+   }
+  },
+  "describe": "Red resuscitation cart about 1m tall, five coloured drawers with a break-seal tag, defibrillator sat on the top shelf, oxygen cylinder clipped to the side, and an open-top-drawer knob."
+ },
+ "wet-floor-sign-d39967": {
+  "title": "Wet Floor Sign",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 0.29,
+   "y": 0.62,
+   "z": 0.3
+  },
+  "rigged": {
+   "leaf-front": {
+    "axis": "x",
+    "range": [
+     0,
+     11.4
+    ]
+   },
+   "leaf-back": {
+    "axis": "x",
+    "range": [
+     0,
+     -11.4
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Folding A-frame caution sign about 0.6m tall, yellow plastic leaves with a warning pictogram and text band, carry handle cut-out, and a folded-flat / stood-open knob."
+ },
+ "instrument-trolley-bb1ff7": {
+  "title": "Instrument Trolley",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 0.79,
+   "y": 0.9,
+   "z": 0.42
+  },
+  "rigged": {
+   "caster-fl": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-fl": {
+    "axis": "z",
+    "range": [
+     0,
+     200
+    ]
+   },
+   "caster-fr": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-fr": {
+    "axis": "z",
+    "range": [
+     0,
+     200
+    ]
+   },
+   "caster-rl": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-rl": {
+    "axis": "z",
+    "range": [
+     0,
+     200
+    ]
+   },
+   "caster-rr": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-rr": {
+    "axis": "z",
+    "range": [
+     0,
+     200
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Small stainless dressing trolley about 0.9m tall, two lipped shelves on a tubular frame with fine castors, a sharps tray and a kidney dish on top, and a laid-out / bare top knob."
+ },
+ "reception-desk-3d6913": {
+  "title": "Reception Desk",
+  "class": "prop",
+  "kit": "hospital-kit-2ebfcb",
+  "size_m": {
+   "x": 2,
+   "y": 1.1,
+   "z": 1.2
+  },
+  "rigged": {
+   "door-l": {
+    "axis": "y",
+    "range": [
+     0,
+     95
+    ]
+   },
+   "door-r": {
+    "axis": "y",
+    "range": [
+     0,
+     -95
+    ]
+   },
+   "gate": {
+    "axis": "y",
+    "range": [
+     0,
+     100
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Reception counter module exactly 2m wide on the kit grid so copies form a longer desk, 1.1m high public counter over a 0.75m work top, solid front panel with an accent band, and a straight / 45-degree return knob."
+ },
+ "church-pew-dae6d7": {
+  "title": "Church Pew",
+  "class": "prop",
+  "kit": "symphony-stagecraft-kit-bf2de0",
+  "size_m": {
+   "x": 2,
+   "y": 1.05,
+   "z": 0.8
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Church pew 2m long and 0.8m deep seating four, dark oak bench with a tall plain back, carved end panels with a pointed-arch motif and a hymn-book ledge on the back; end knob both ends / left only / right only so pews butt into long runs on the 2m grid."
+ },
+ "founder-s-statue-71c269": {
+  "title": "Founder's Statue",
+  "class": "prop",
+  "kit": "university-959b66",
+  "size_m": {
+   "x": 1.5,
+   "y": 4.01,
+   "z": 1.5
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Founder's statue on its plinth, one monument: footprint 1.5 x 1.5 m flat on y=0, about 4 m to the head, a solid modelled bronze figure (not a rigged character) of an unnamed, unidentifiable founder in a long frock coat holding a closed book."
+ },
+ "dragon-skeleton-88de43": {
+  "title": "Dragon Skeleton",
+  "class": "prop",
+  "kit": "dragons-lair-dark-dragon-782570",
+  "size_m": {
+   "x": 6.4,
+   "y": 2.21,
+   "z": 5.7
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Dragon skeleton 9m long lying curled on the floor: a horned dragon skull with its jaw open, a long arching spine of vertebrae, a cage of curved ribs, folded wing bones with long finger struts, four clawed leg bones and a tapering tail, all old ivory bone."
+ },
+ "clay-amphora-098d94": {
+  "title": "Clay Amphora",
+  "class": "prop",
+  "kit": "coral-reef-a7128a",
+  "size_m": {
+   "x": 0.5,
+   "y": 0.8,
+   "z": 0.46
+  },
+  "rigged": {},
+  "night": {
+   "algae": {
+    "color": "#7fd4c1",
+    "intensity": 0.85,
+    "albedo": "#7fd4c1",
+    "findable": true,
+    "describe": "cyan bioluminescence in the mint algae spike clusters"
+   },
+   "coralPink": {
+    "color": "#c079b0",
+    "intensity": 0.7,
+    "albedo": "#f2765c",
+    "findable": true,
+    "describe": "magenta glow from the salmon coral spikes"
+   },
+   "coralViolet": {
+    "color": "#8e5aa0",
+    "intensity": 0.6,
+    "albedo": "#c079b0",
+    "findable": true,
+    "describe": "deep violet glow from the small violet coral clump"
+   }
+  },
+  "describe": "Ancient clay amphora 0.8m tall, narrow tapered body with two small handles and a chipped neck, half-buried at an angle in the sand with coralline speckle on the exposed side."
+ },
+ "funerary-urn-688493": {
+  "title": "Funerary Urn",
+  "class": "prop",
+  "kit": "dungeon-crypt-c27d93",
+  "size_m": {
+   "x": 0.24,
+   "y": 0.45,
+   "z": 0.23
+  },
+  "rigged": {
+   "lid": {
+    "axis": "y",
+    "range": [
+     0,
+     0.09
+    ],
+    "type": "slide"
+   }
+  },
+  "night": null,
+  "describe": "A single lidded stone ash urn about 0.45m tall, a faceted bellied body on a small foot with a domed knob lid, with a state knob (lid seated, lid tipped, urn on its side and spilled ash) and a condition knob from polished to cracked and hairlined."
+ },
+ "armour-stand-3d77c4": {
+  "title": "Armour Stand",
+  "class": "prop",
+  "kit": "dungeon-crypt-c27d93",
+  "size_m": {
+   "x": 1.5,
+   "y": 1.87,
+   "z": 1
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "A full plate harness mounted on a timber post-and-crossbar stand, about 1.9m overall: breastplate, pauldrons, hanging arms, tassets and greaves with a helm on top, with a fill knob."
+ },
+ "yoroi-armour-stand-25f9a2": {
+  "title": "Yoroi Armour Stand",
+  "class": "prop",
+  "kit": "medieval-japan-cb01ad",
+  "size_m": {
+   "x": 1,
+   "y": 1.68,
+   "z": 0.5
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "A full suit of lacquered lamellar yoroi displayed on a low Japanese armour rack: a crested kabuto helmet with a wide neck guard on the top peg, the laced cuirass and skirt plates hung on a cross frame, sleeves and shin guards below."
+ },
+ "back-bar-shelf-unit-11ab89": {
+  "title": "Back Bar Shelf Unit",
+  "class": "prop",
+  "kit": "modern-restaurant-cafe-01ea4c",
+  "size_m": {
+   "x": 2,
+   "y": 2.4,
+   "z": 0.66
+  },
+  "rigged": {
+   "door-l1": {
+    "axis": "y",
+    "range": [
+     0,
+     -85
+    ]
+   },
+   "door-r1": {
+    "axis": "y",
+    "range": [
+     0,
+     85
+    ]
+   },
+   "door-l2": {
+    "axis": "y",
+    "range": [
+     0,
+     -85
+    ]
+   },
+   "door-r2": {
+    "axis": "y",
+    "range": [
+     0,
+     85
+    ]
+   }
+  },
+  "night": null,
+  "describe": "Wall-standing back bar unit one module wide: a low cabinet base with brass-edged open shelving above for bottles, cups and syrups, and a mirrored or tiled back panel; knobs for shelf count, back panel."
+ },
+ "bar-stool-878f03": {
+  "title": "Bar Stool",
+  "class": "prop",
+  "kit": "open-plan-b2ebd3",
+  "size_m": {
+   "x": 0.45,
+   "y": 0.8,
+   "z": 0.41
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "0.65m seat-height bar stool with a shaped oak seat, a low curved back rest and slim brass legs with a footring, knob for backless or backed and counter or bar height."
+ },
+ "barred-cell-door-571e9c": {
+  "title": "Barred Cell Door",
+  "class": "prop",
+  "kit": "dungeon-crypt-c27d93",
+  "size_m": {
+   "x": 1.1,
+   "y": 2.2,
+   "z": 0.23
+  },
+  "rigged": {
+   "door": {
+    "axis": "y",
+    "range": [
+     0,
+     -78
+    ]
+   },
+   "lock-wheel": {
+    "axis": "z",
+    "range": [
+     0,
+     -110
+    ]
+   }
+  },
+  "night": null,
+  "describe": "A prison grille door in its own iron frame sized to the 1.1x2.2m opening: vertical bars with two flat cross straps, a lock plate and a small barred hatch, with a state knob."
+ },
+ "training-bench-34f148": {
+  "title": "Training Bench",
+  "class": "prop",
+  "kit": "the-ultimate-rpg-character-a066e1",
+  "size_m": {
+   "x": 1.8,
+   "y": 0.45,
+   "z": 0.47
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "Heavy plank bench for a guild training hall, 1.8 m long, 0.4 m deep, seat top at 0.45 m (the height a 1.8 m human sits at), base flush on y = 0. One thick adze-marked seat plank on two splayed trestle legs with a low stretcher, iron nail heads."
+ },
+ "table-candle-lantern-a7b5af": {
+  "title": "Table Candle Lantern",
+  "class": "prop",
+  "kit": "modern-restaurant-cafe-01ea4c",
+  "size_m": {
+   "x": 0.13,
+   "y": 0.25,
+   "z": 0.13
+  },
+  "rigged": {},
+  "night": {
+   "flame": {
+    "color": "#f8f1e7",
+    "intensity": 1,
+    "albedo": "#e4c98a",
+    "findable": true,
+    "describe": "the candle flame itself, the hard bright source"
+   },
+   "glass": {
+    "color": "#e0a96d",
+    "intensity": 0.5,
+    "albedo": "#7a8285",
+    "findable": true,
+    "describe": "warm candlelight leaking through the tinted panes"
+   }
+  },
+  "describe": "Small tabletop candle lantern: a slim black-framed glass box or ribbed glass tumbler holding a stubby candle with a flame; knobs for style (framed lantern, glass tumbler, brass holder), candle burn-down and lit state with an emissive flame."
+ },
+ "pupil-table-1eebd1": {
+  "title": "Pupil Table",
+  "class": "prop",
+  "kit": "school-456eda",
+  "size_m": {
+   "x": 1.2,
+   "y": 0.64,
+   "z": 0.6
+  },
+  "rigged": {
+   "lid": {
+    "axis": "x",
+    "range": [
+     0,
+     -75
+    ]
+   }
+  },
+  "night": null,
+  "describe": "A two-place pupil table, 1.2x0.6m at 0.7m high on a square tube frame, with an age knob from a lidded varnished timber desk with an inkwell recess and cast-iron ends to a laminate top on powder-coated round legs, and a tray rail knob under the top."
+ },
+ "stacking-pupil-chair-738aac": {
+  "title": "Stacking Pupil Chair",
+  "class": "prop",
+  "kit": "school-456eda",
+  "size_m": {
+   "x": 0.48,
+   "y": 0.71,
+   "z": 0.46
+  },
+  "rigged": {},
+  "night": null,
+  "describe": "A single stacking pupil chair sized by the same age knob as the pupils, from a bent-ply seat on a chrome cantilever frame to a one-piece moulded polypropylene shell on splayed steel legs, its feet and back shaped so clones nest when stacked."
+ },
+ "folding-dining-table-7b68ce": {
+  "title": "Folding Dining Table",
+  "class": "prop",
+  "kit": "school-456eda",
+  "size_m": {
+   "x": 2.4,
+   "y": 0.72,
+   "z": 1.4
+  },
+  "rigged": {
+   "fold-r": {
+    "axis": "z",
+    "range": [
+     0,
+     87
+    ]
+   },
+   "fold-l": {
+    "axis": "z",
+    "range": [
+     0,
+     -87
+    ]
+   },
+   "bench-front": {
+    "axis": "x",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "bench-back": {
+    "axis": "x",
+    "range": [
+     0,
+     -90
+    ]
+   },
+   "caster-fl": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-fl": {
+    "axis": "x",
+    "range": [
+     0,
+     200
+    ]
+   },
+   "caster-fr": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-fr": {
+    "axis": "x",
+    "range": [
+     0,
+     200
+    ]
+   },
+   "caster-rl": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-rl": {
+    "axis": "x",
+    "range": [
+     0,
+     200
+    ]
+   },
+   "caster-rr": {
+    "axis": "y",
+    "range": [
+     0,
+     90
+    ]
+   },
+   "wheel-rr": {
+    "axis": "x",
+    "range": [
+     0,
+     200
+    ]
+   }
+  },
+  "night": null,
+  "describe": "A canteen fold-away table with its bench seats on the same frame, 2.4x1.4m deployed at 0.7m top height, with a state knob for set up, half folded and folded upright on its castors for storage."
+ },
+ "city-bus-49fd97": {
+  "title": "City Bus",
+  "class": "vehicle",
+  "kit": "nyc-city-kit-fbca88",
+  "size_m": {
+   "x": 2.18,
+   "y": 3.2,
+   "z": 11
+  },
+  "rigged": {
+   "steer-fl": {
+    "axis": "y",
+    "range": [
+     0,
+     32
+    ]
+   },
+   "steer-fr": {
+    "axis": "y",
+    "range": [
+     0,
+     32
+    ]
+   },
+   "wheel-fl": {
+    "axis": "x",
+    "range": [
+     0,
+     40
+    ]
+   },
+   "wheel-fr": {
+    "axis": "x",
+    "range": [
+     0,
+     40
+    ]
+   },
+   "wheel-rl": {
+    "axis": "x",
+    "range": [
+     0,
+     40
+    ]
+   },
+   "wheel-rr": {
+    "axis": "x",
+    "range": [
+     0,
+     40
+    ]
+   }
+  },
+  "night": {
+   "glass": {
+    "color": "#ffd9a2",
+    "intensity": 0.6,
+    "albedo": "#6f8fa2",
+    "findable": true,
+    "describe": "saloon lighting leaking out through the side window band, the door glass, the windshield, the rear screen and the backlit route displays — warm and soft, seen through glass"
+   },
+   "marker": {
+    "color": "#ffb238",
+    "intensity": 0.85,
+    "albedo": "#e8a825",
+    "findable": true,
+    "describe": "the bus's forward light: front indicator lenses and roof marker lamps at the nose, plus the rear turn lamps — small amber points, hard but tiny"
+   },
+   "tail": {
+    "color": "#ff4030",
+    "intensity": 0.55,
+    "albedo": "#a34a38",
+    "findable": true,
+    "describe": "the two rear lamp lenses — deep red and dim, so the tail never competes with the nose"
+   }
+  },
+  "describe": "City transit bus, 11m long, off white and steel blue body, continuous window band, route sign box over the windshield."
+ },
+ "food-truck-3c4e0e": {
+  "title": "Food Truck",
+  "class": "vehicle",
+  "kit": "nyc-city-kit-fbca88",
+  "size_m": {
+   "x": 3.76,
+   "y": 3.28,
+   "z": 6.53
+  },
+  "rigged": {
+   "wheel-fl": {
+    "axis": "x",
+    "range": [
+     0,
+     180
+    ]
+   },
+   "steer-fl": {
+    "axis": "y",
+    "range": [
+     0,
+     32
+    ]
+   },
+   "wheel-fr": {
+    "axis": "x",
+    "range": [
+     0,
+     180
+    ]
+   },
+   "steer-fr": {
+    "axis": "y",
+    "range": [
+     0,
+     32
+    ]
+   },
+   "wheel-rl": {
+    "axis": "x",
+    "range": [
+     0,
+     180
+    ]
+   },
+   "wheel-rr": {
+    "axis": "x",
+    "range": [
+     0,
+     180
+    ]
+   },
+   "door-cab-l": {
+    "axis": "y",
+    "range": [
+     0,
+     -70
+    ]
+   },
+   "door-cab-r": {
+    "axis": "y",
+    "range": [
+     0,
+     70
+    ]
+   },
+   "door-rear-l": {
+    "axis": "y",
+    "range": [
+     0,
+     -100
+    ]
+   },
+   "door-rear-r": {
+    "axis": "y",
+    "range": [
+     0,
+     100
+    ]
+   }
+  },
+  "night": {
+   "lens": {
+    "color": "#fff3dc",
+    "intensity": 1,
+    "albedo": "#6998af",
+    "findable": true,
+    "describe": "Headlights, hard white."
+   },
+   "tail": {
+    "color": "#ff3b2e",
+    "intensity": 0.6,
+    "albedo": "#b83833",
+    "findable": true,
+    "describe": "Tail lamps and rear side markers, dim red."
+   },
+   "marker": {
+    "color": "#ffae45",
+    "intensity": 0.6,
+    "albedo": "#e4c03d",
+    "findable": true,
+    "describe": "Amber clearance lamps on the roof brow, corners, headlight clusters and rear turn lamps."
+   },
+   "menu": {
+    "color": "#ffe2b0",
+    "intensity": 0.8,
+    "albedo": "#cbbaaa",
+    "findable": true,
+    "describe": "The two lit menu boards either side of the serving hatch (open hatch only)."
+   }
+  },
+  "describe": "Street food truck, 6.5m long step-van body, off-white with a dark lower band, a serving window on the curb-side flank, flat box sides each declaring a decal slot for the operator's livery (generic, no brand), simple dark windows; knobs for hatch."
+ },
+ "sk-yellow-school-bus": {
+  "title": "yellow school bus",
+  "class": "vehicle",
+  "kit": "shuriken:school",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-delivery-van": {
+  "title": "low poly delivery van",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-pastel-ice-cream-truck": {
+  "title": "pastel ice cream truck",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-tow-truck": {
+  "title": "low poly tow truck",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-family-suv": {
+  "title": "family suv",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-blue-pickup-truck": {
+  "title": "blue pickup truck",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-pearl-white-minivan": {
+  "title": "pearl white minivan",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-red-wedge-sports-car": {
+  "title": "red wedge sports car",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-baby-blue-convertible": {
+  "title": "baby blue convertible",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-stretch-limousine": {
+  "title": "stretch limousine",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-camper-rv": {
+  "title": "low poly camper rv",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-garbage-truck": {
+  "title": "low poly garbage truck",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-pastel-mini-ev": {
+  "title": "pastel mini ev",
+  "class": "vehicle",
+  "kit": "shuriken:town-vehicles",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-ambulance": {
+  "title": "low poly ambulance",
+  "class": "vehicle",
+  "kit": "shuriken:hospital",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-police-suv": {
+  "title": "low poly police suv",
+  "class": "vehicle",
+  "kit": "shuriken:police-and-fire",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-suburban-family-house": {
+  "title": "suburban family house",
+  "class": "building",
+  "kit": "shuriken:houses",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-cozy-starter-house": {
+  "title": "cozy starter house",
+  "class": "building",
+  "kit": "shuriken:houses",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-ranch-bungalow": {
+  "title": "ranch bungalow",
+  "class": "building",
+  "kit": "shuriken:houses",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-sage-and-coral-duplex": {
+  "title": "sage and coral duplex",
+  "class": "building",
+  "kit": "shuriken:houses",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-modern-grey-townhome": {
+  "title": "modern grey townhome",
+  "class": "building",
+  "kit": "shuriken:houses",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-modern-flat-roof-villa": {
+  "title": "modern flat roof villa",
+  "class": "building",
+  "kit": "shuriken:houses",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-grand-white-mansion": {
+  "title": "grand white mansion",
+  "class": "building",
+  "kit": "shuriken:houses",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-city-cafe": {
+  "title": "low poly city cafe",
+  "class": "building",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-corner-shop": {
+  "title": "low poly corner shop",
+  "class": "building",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-brick-city-apartment": {
+  "title": "brick city apartment",
+  "class": "building",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-brick-apartment-building": {
+  "title": "brick apartment building",
+  "class": "building",
+  "kit": "shuriken:superhero-rooftops",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-pink-fashion-boutique": {
+  "title": "pink fashion boutique",
+  "class": "building",
+  "kit": "shuriken:shops-and-restaurants",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-retro-burger-drive-in": {
+  "title": "retro burger drive in",
+  "class": "building",
+  "kit": "shuriken:shops-and-restaurants",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-town-strip-mall-plaza": {
+  "title": "town strip mall plaza",
+  "class": "building",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-grand-city-bank": {
+  "title": "grand city bank",
+  "class": "building",
+  "kit": "shuriken:heist-bank-vault",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-red-brick-school": {
+  "title": "red brick school",
+  "class": "building",
+  "kit": "shuriken:school",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-park-gazebo": {
+  "title": "park gazebo",
+  "class": "prop",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-park-footbridge": {
+  "title": "park footbridge",
+  "class": "prop",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-town-dog-park": {
+  "title": "town dog park",
+  "class": "prop",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-town-flower-bed-set": {
+  "title": "town flower bed set",
+  "class": "prop",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-park-picnic-area": {
+  "title": "park picnic area",
+  "class": "prop",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-outdoor-fitness-park": {
+  "title": "outdoor fitness park",
+  "class": "prop",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-founder-statue-monument": {
+  "title": "founder statue monument",
+  "class": "prop",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-town-streetlight-set": {
+  "title": "town streetlight set",
+  "class": "prop",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-skate-park": {
+  "title": "low poly skate park",
+  "class": "prop",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-playground-set": {
+  "title": "low poly playground set",
+  "class": "prop",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-park-fish-fountain": {
+  "title": "park fish fountain",
+  "class": "prop",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-park-props": {
+  "title": "low poly park props",
+  "class": "prop",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-food-truck": {
+  "title": "low poly food truck",
+  "class": "vehicle",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-street-hot-dog-cart": {
+  "title": "street hot dog cart",
+  "class": "prop",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-street-market-tents": {
+  "title": "street market tents",
+  "class": "prop",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-green-newsstand-kiosk": {
+  "title": "green newsstand kiosk",
+  "class": "prop",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-duck-pond": {
+  "title": "low poly duck pond",
+  "class": "prop",
+  "kit": "shuriken:farm",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-fruit-trees": {
+  "title": "low poly fruit trees",
+  "class": "prop",
+  "kit": "shuriken:farm",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-japanese-koi-garden": {
+  "title": "japanese koi garden",
+  "class": "prop",
+  "kit": "shuriken:japanese-town",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-red-arched-garden-bridge": {
+  "title": "red arched garden bridge",
+  "class": "prop",
+  "kit": "shuriken:japanese-town",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-zen-rock-garden": {
+  "title": "zen rock garden",
+  "class": "prop",
+  "kit": "shuriken:japanese-town",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-japanese-bamboo-garden-set": {
+  "title": "japanese bamboo garden set",
+  "class": "prop",
+  "kit": "shuriken:japanese-town",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-village-square-fountain": {
+  "title": "village square fountain",
+  "class": "prop",
+  "kit": "shuriken:medieval-village",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-civic-town-hall": {
+  "title": "civic town hall",
+  "class": "building",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-neon-sign-set": {
+  "title": "neon sign set",
+  "class": "prop",
+  "kit": "shuriken:cyberpunk-city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-low-poly-hospital": {
+  "title": "low poly hospital",
+  "class": "building",
+  "kit": "shuriken:hospital",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-town-police-station": {
+  "title": "town police station",
+  "class": "building",
+  "kit": "shuriken:police-and-fire",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-brick-fire-station": {
+  "title": "brick fire station",
+  "class": "building",
+  "kit": "shuriken:city",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ },
+ "sk-modern-public-library": {
+  "title": "modern public library",
+  "class": "building",
+  "kit": "shuriken:town-streets",
+  "units": "studs",
+  "source": "shuriken.studio",
+  "rigged": {},
+  "night": null
+ }
+}

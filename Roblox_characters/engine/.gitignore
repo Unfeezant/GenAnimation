@@ -1,0 +1,8 @@
+node_modules/
+out/
+stills/
+voice/
+trends/
+.env
+.env.*
+!.env.example

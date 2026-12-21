@@ -1,0 +1,353 @@
+===============================================================================
+IN THIS TOWN — COMPLETE NEW-DEVICE SETUP GUIDE & LESSONS LEARNED
+===============================================================================
+
+Use this guide to recreate the EXACT same working 3D Shorts pipeline on
+another computer — with the same tested versions, render quality, speed, and
+fixes for every trap discovered while building it.
+
+NOTE: This folder is for LOCAL production. Do NOT publicly upload raw
+third-party assets (see Section 8).
+
+
+-------------------------------------------------------------------------------
+1. TESTED REFERENCE ENVIRONMENT (Exact Working Versions)
+-------------------------------------------------------------------------------
+OS:              Windows 11 Home (64-bit)
+GPU:             NVIDIA GeForce RTX 4050 Laptop GPU (6 GB VRAM, Driver 573.05)
+Node.js:         v24.14.0  (minimum required: Node.js 20+ LTS)
+npm:             11.9.0
+FFmpeg:          9.1 full_build (gyan.dev) — on system PATH
+Python:          3.12.10   (inside dedicated .venv)
+
+Python packages (.venv):
+  torch==2.6.0+cu126
+  torchaudio==2.6.0+cu126
+  chatterbox-tts==0.1.7
+  faster-whisper==1.2.1
+  soundfile==0.14.0
+  librosa==0.11.0
+  numpy==1.26.4
+
+Node packages (engine/package.json / package-lock.json):
+  three@0.187.0
+  puppeteer@25.19.0
+  ffmpeg-static@5.3.0   (fallback only if system ffmpeg is missing)
+  msedge-tts@2.1.1      (fallback only; replaced by Chatterbox TTS)
+
+NOT USED (do NOT waste time installing):
+  - Ollama / llama3.2:3b / moondream:latest (NOT used by this pipeline)
+  - Roblox Studio (NOT needed; Three.js renders everything in headless Chrome)
+  - Blender (NOT needed for this active engine/ pipeline)
+
+
+-------------------------------------------------------------------------------
+2. EXTERNAL TOOLS TO DOWNLOAD & INSTALL
+-------------------------------------------------------------------------------
+Install these BEFORE running the pipeline:
+
+A. Node.js 20+ LTS (tested: v24.14.0)
+   Download: https://nodejs.org/  (pick the LTS installer)
+   Or via Windows winget:
+     winget install OpenJS.NodeJS.LTS
+   Verify:
+     node -v
+     npm -v
+
+B. Python 3.12 (tested: 3.12.10 — stick to 3.11 or 3.12 for PyTorch/Chatterbox)
+   Download: https://www.python.org/downloads/
+   IMPORTANT: Check "Add python.exe to PATH" during installation.
+   Or via winget:
+     winget install Python.Python.3.12
+   Verify:
+     python --version
+
+C. FFmpeg (full build on PATH, tested: 9.1 gyan.dev)
+   Download: https://www.gyan.dev/ffmpeg/builds/  (ffmpeg-release-full.7z)
+   Extract and add the "bin" folder to your Windows User PATH.
+   Or via winget:
+     winget install Gyan.FFmpeg
+   Verify (open a NEW terminal after installing):
+     ffmpeg -version
+     ffprobe -version
+   (Note: engine/lib/ffmpeg.mjs uses system ffmpeg first and only falls back
+   to ffmpeg-static; Chatterbox's Python script calls "ffmpeg" directly, so
+   FFmpeg MUST be on PATH.)
+
+D. NVIDIA GPU Driver (for fast CUDA Chatterbox TTS)
+   Download: https://www.nvidia.com/drivers  (Game Ready or Studio Driver)
+   Verify:
+     nvidia-smi
+   (6 GB VRAM is enough. Without an NVIDIA GPU, Chatterbox falls back to CPU,
+   which works identically but is much slower.)
+
+E. Git (optional, only if pulling/updating upstream repos or skills)
+   Download: https://git-scm.com/downloads
+   Or via winget:
+     winget install Git.Git
+
+F. Headless Chrome for Puppeteer (~200 MB)
+   Downloaded AUTOMATICALLY in Step 3A below via `node setup.mjs` or
+   `npx puppeteer browsers install chrome`.
+
+
+-------------------------------------------------------------------------------
+3. STEP-BY-STEP SETUP ON THE NEW DEVICE
+-------------------------------------------------------------------------------
+Copy this entire `pipeline\` folder onto the new device (for example:
+`C:\Projects\InThisTown\pipeline\`). Keep the folder structure intact —
+`engine\chatterbox_voice.py` expects `scripts\_voice_audition\voice_warm_a.wav`
+at that exact relative path!
+
+STEP 3A — Install Node.js packages & rendering browser
+  Open PowerShell:
+    cd <path>\pipeline\engine
+    node setup.mjs
+
+  What `node setup.mjs` does:
+    - Checks Node.js >= 20
+    - Runs `npm install` (three, puppeteer, ffmpeg-static, msedge-tts)
+    - Verifies ffmpeg is found
+    - Downloads Puppeteer's Chrome (~200 MB) if missing and tests launching it
+    - Renders ONE test image: `engine\stills\t001.00.jpg`
+    - Prints "READY." when done (does NOT overwrite story.json)
+
+  If `node setup.mjs` ever drops connection on browser download, run:
+    npx puppeteer browsers install chrome
+    node setup.mjs
+
+STEP 3B — Create Python .venv & install Chatterbox TTS + faster-whisper
+  Open PowerShell (create .venv NEXT TO pipeline\, or anywhere you prefer):
+    cd <path>\pipeline\..
+    python -m venv .venv
+    .\.venv\Scripts\python.exe -m pip install --upgrade pip
+
+  Install CUDA PyTorch FIRST (NVIDIA GPU, CUDA 12.6):
+    .\.venv\Scripts\python.exe -m pip install torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu126
+
+  (If the new device has NO NVIDIA GPU, install CPU PyTorch instead:)
+    .\.venv\Scripts\python.exe -m pip install torch==2.6.0 torchaudio==2.6.0
+
+  Install voice, transcription & audio packages:
+    .\.venv\Scripts\python.exe -m pip install chatterbox-tts==0.1.7 faster-whisper==1.2.1 soundfile==0.14.0 librosa==0.11.0 numpy==1.26.4
+
+  Quick check that CUDA + imports work:
+    .\.venv\Scripts\python.exe -c "import torch, chatterbox, faster_whisper; print('CUDA:', torch.cuda.is_available(), 'Torch:', torch.__version__)"
+
+  First-run automatic downloads (internet required ONCE):
+    - Chatterbox TTS downloads its pretrained model weights from Hugging Face
+      into the user's cache (~/.cache/huggingface/) on first run.
+    - faster-whisper downloads its Whisper model weights on first run.
+    After that first run, voice generation works 100% offline.
+
+STEP 3C — Python auto-detection in run.ps1
+  `pipeline\run.ps1` automatically looks for Python in this order:
+    1. `pipeline\.venv\Scripts\python.exe`
+    2. `..\.venv\Scripts\python.exe` (parent folder)
+    3. `python` on system PATH
+  You can also pass a custom path manually:
+    .\run.ps1 -Step prep -Python "C:\path\to\.venv\Scripts\python.exe"
+
+STEP 3D — (Optional) Installing upstream assets fresh without copying them
+  If you ever set up without copying `engine/models/`, `engine/textures/`, etc.:
+    - Models are fetched on demand inside `engine/` via:
+        node pf.mjs get <id>       (Polyfork)
+        node sk.mjs get <name>     (Shuriken Studio)
+    - Active source repos (for reference):
+        https://github.com/khushhhh-ux/roblox-shorts-engine   (engine code — no root LICENSE)
+        https://github.com/29Sandesh/roblox-in-this-town      (MIT craft skill)
+
+
+-------------------------------------------------------------------------------
+4. EXACT PIPELINE EXECUTION ORDER (DO NOT SKIP STEPS)
+-------------------------------------------------------------------------------
+Always execute in this exact order from inside `pipeline\`:
+
+  1. Back up the previous `engine\story.json`, then write your new
+     `engine\story.json` (MUST include `"directed": true` and valid JSON).
+
+  2. Generate voiceover + word timings:
+       .\run.ps1 -Step voice -Python "<venv>\Scripts\python.exe"
+     Outputs:
+       engine\voice\voice.mp3      (2-pass -14.0 LUFS, EQ + gentle compression)
+       engine\voice\timing.json    (word-level timestamps from faster-whisper)
+       engine\voice\mouth.json     (RMS envelope)
+
+  3. Generate lip-sync envelope & scene plan:
+       .\run.ps1 -Step mouth
+       .\run.ps1 -Step plan
+
+  4. Inspect REAL room layouts & anchor coordinates BEFORE guessing blocking:
+       .\run.ps1 -Step world
+     Check `engine\world.txt` and `engine\world.json`. NEVER guess "center"
+     indoors!
+
+  5. Render QC keyframes covering every major beat:
+       .\run.ps1 -Step stills -Timestamps "1 6 12 20 30 40 50 58"
+     VISUALLY INSPECT `engine\stills\sheet.jpg`!
+     Fix framing, hair, facing direction, props, or room bugs in ONE pass,
+     then re-check only the affected timestamps.
+
+  6. Render ONE video at a time:
+       .\run.ps1 -Step video -Out "out\episode_name.mp4"
+
+  7. Verify the final encoded MP4:
+       ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,r_frame_rate engine\out\episode_name.mp4
+       ffmpeg -i engine\out\episode_name.mp4 -af ebur128=framelog=verbose -f null -
+     Target: 1080x1920, 30 fps, H.264/AAC, ~-14.0 LUFS.
+
+
+-------------------------------------------------------------------------------
+5. EVERYTHING LEARNED — CRITICAL GOTCHAS & FIXES
+-------------------------------------------------------------------------------
+These lessons are already baked into this copy, and knowing them prevents
+hours of debugging on the new device:
+
+A. CHATTERBOX TTS VRAM & STALE-CACHE TRAP
+   - On 6 GB GPUs, running Chatterbox without freeing CUDA cache per beat lets
+     VRAM creep to ~4.9 / 6.1 GB and slows generation from ~30 it/s down to
+     1.2 s/it (10x+ slower!).
+   - FIX (already inside `engine\chatterbox_voice.py`):
+     * Calls `torch.cuda.empty_cache()` after every generated beat.
+     * Hashes each line (`bXX_<sha1>_*.wav`) inside `engine\voice\_tmp_cb\` so
+       cached lines from a PRIOR episode are NEVER accidentally reused.
+   - Tip: If you change `voice_warm_a.wav` or voice settings (exaggeration,
+     cfg_weight, temperature), delete `engine\voice\_tmp_cb\` so lines rebuild.
+   - Note: Expect ~175 seconds (~3 min) for ~60s of narration on an RTX 4050.
+
+B. VERIFIED BUILT-IN ROOM & BUILDING NAMES
+   - For an indoor garage: use `"building:fire station:garage"`
+     (do NOT use `"room:garage"` — it falls back to an outdoor placeholder with
+     a blocking wall; `"building:house:garage"` does not exist!).
+   - `building:school` has: `classroom`, `cafeteria`, `kitchen`, `library`,
+     `gym`, `principal office`, `bathroom` — NO `hallway`!
+   - Always run `.\run.ps1 -Step world` to confirm valid room names & coords.
+
+C. STORY.JSON VALIDATION & DIALOGUE RULES
+   - Always use double quotes in JSON (the original upstream template shipped
+     with an invalid single quote `'real job'` that broke the first test!).
+   - Include `"directed": true`.
+   - Include `"lines": [...]` on every entry in `story.places` to avoid PLACES
+     validation warnings.
+   - Never put `"talk"` on narration/voiceover beats — ONLY put
+     `"talk": "<cast name>"` on actual in-scene character dialogue lines.
+   - Keep `"music": "audio/bg.mp3"` to use a custom track, OR change it to
+     `"music": "score"` to use the built-in procedural score (license-clean).
+
+D. VISUAL, CAMERA & CHARACTER TRAPS
+   - Avoid the built-in `"sign"` prop in outdoor wide shots (it can render as
+     an oversized heart blocking faces, e.g., in `town hall`).
+   - Prefer `"camera": "front"` on key dialogue & reaction beats — `"left"` or
+     `"right"` often turns the speaking character away from the lens.
+   - Always check hair bangs in `engine\stills\sheet.jpg`! Some hairs obscure
+     eyes during key emotional reactions (`12254154663` gives clear eyes).
+   - Check for zero Z-fighting, zero mirrored text, unobstructed faces inside
+     9:16 vertical framing, and smooth blinking/breathing.
+
+E. AUDIO QUALITY STANDARDS
+   - Never apply heavy pitch shifting — it creates robotic/metallic artifacts.
+   - `chatterbox_voice.py` applies gentle conversational EQ + soft compression
+     + `atempo=1.02` + 2-pass `-14.0 LUFS` loudness normalization.
+   - Keep narration pacing natural (pause between beats via `PAUSE_SEC = 0.16`
+     or per-beat `"pause"` in `story.json`).
+
+F. RENDER SPEED EXPECTATIONS (1080x1920 @ 30 fps)
+   - 3–5 INDOOR rooms (no traffic/crowd walkers):
+       ~8 min video render (~16–17 min total including TTS + QC).
+       Verified benchmark (Ep 12): 61.77s video, 28.8 MB, -14.0 LUFS,
+       ~16m 44s total active build, 8m 14s render.
+   - 6–8 places WITH outdoor cities/parks (cars + ~20 crowd walkers + raycasts):
+       ~25–30+ min render!
+       Prefer revisiting 3–5 indoor/focused locations, or use `--draft` /
+       `--res 720` when previewing outdoor scenes.
+   - Always run ONE render at a time (do not run two Puppeteer renders in
+     parallel).
+
+G. WINDOWS & POWERSHELL NOTES
+   - `engine\audio\sfx-plan.mjs` already uses `fileURLToPath(...)` instead of
+     `URL.pathname` (on Windows, `URL.pathname` produced `/C:/...` and silently
+     skipped every sound effect!). Do NOT revert that fix.
+   - Windows PowerShell 5.1 does not support `&&` or `||` — use `;` or separate
+     lines and check `$LASTEXITCODE`.
+
+H. STORY & ANIMATION QUALITY RULES
+   - Full rules live in `AGENTS.md` and `.agents\skills\story-doctor\SKILL.md`.
+   - Always finalize the script (hook, real stakes, plant-and-payoff clues,
+     teen storytelling voice, earned twist) BEFORE generating voice or building
+     scenes.
+   - Keep character outfits/names consistent across interconnected multi-part
+     stories, and use a brand-new cast + distinct twist mechanic for standalone
+     stories.
+   - Never stand motionless during key dialogue — match every spoken verb with
+     visible real-time action, expression shifts, and purposeful camera cuts.
+
+
+-------------------------------------------------------------------------------
+6. QUICK TROUBLESHOOTING
+-------------------------------------------------------------------------------
+Problem: `node_modules missing`
+  Fix:   cd pipeline\engine ; npm install  (or run `node setup.mjs`)
+
+Problem: Puppeteer cannot launch Chrome
+  Fix:   cd pipeline\engine ; npx puppeteer browsers install chrome
+
+Problem: `ffmpeg` not recognized in PowerShell
+  Fix:   Verify FFmpeg bin folder is in Windows User PATH, then open a NEW
+         PowerShell window and run `ffmpeg -version`.
+
+Problem: `torch.cuda.is_available()` prints `False`
+  Fix:   Reinstall CUDA wheel:
+         pip install --force-reinstall torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cu126
+         And verify `nvidia-smi` works with a current NVIDIA driver.
+
+Problem: Chatterbox is suddenly very slow (~1 s/it instead of ~30 it/s)
+  Fix:   Close other GPU-heavy apps, verify `torch.cuda.empty_cache()` is in
+         `chatterbox_voice.py`, and check VRAM with `nvidia-smi`.
+
+Problem: Wrong audio plays for a new story line
+  Fix:   Delete cached wavs inside `pipeline\engine\voice\_tmp_cb\` and rerun
+         `-Step voice`.
+
+Problem: Character stands in front of a blocking wall / outside indoors
+  Fix:   Run `.\run.ps1 -Step world`, verify room name exists (e.g., use
+         `"building:fire station:garage"` instead of `"room:garage"`), and
+         pick real anchor coordinates from `engine\world.txt`.
+
+Problem: First run stalls silently on `-Step voice`
+  Fix:   Normal on a brand-new device — Hugging Face is downloading Chatterbox
+         and faster-whisper model weights in the background. Wait for download
+         to finish (needs active internet ONCE).
+
+Problem: `PLAN-SCENE: cast "X": "hair": "..." is not in hair/index.json`
+  Fix:   Use a valid hair ID from `engine\hair\index.json` (e.g.,
+         `12254154663` or `16878193624`) and re-check eyes in `stills\sheet.jpg`.
+
+
+-------------------------------------------------------------------------------
+7. VERIFYING A FRESH SETUP END-TO-END
+-------------------------------------------------------------------------------
+Run this checklist on the new device after Step 3:
+  [ ] node -v                   -> v20+ (tested v24.14.0)
+  [ ] ffmpeg -version           -> prints version cleanly
+  [ ] nvidia-smi                -> shows GPU (if using CUDA)
+  [ ] .venv torch CUDA check    -> True (if NVIDIA GPU)
+  [ ] node setup.mjs            -> prints "READY." & creates stills\t001.00.jpg
+  [ ] .\run.ps1 -Step stills    -> creates engine\stills\sheet.jpg
+  [ ] Check audio loudness      -> -14.0 LUFS target on rendered MP4
+
+
+-------------------------------------------------------------------------------
+8. THIRD-PARTY LICENSES & PUBLISHING REMINDER
+-------------------------------------------------------------------------------
+Keep this folder LOCAL. Original filenames and license files are intact.
+Before monetizing YouTube Shorts or publishing code publicly:
+  - Replace `engine\audio\bg.mp3` (no license/metadata) with a licensed/CC0
+    track OR set `"music": "score"` in `story.json`.
+  - Do NOT upload raw `.glb` files from `engine\models\` publicly
+    (Shuriken Studio forbids raw redistribution; Polyfork is CC BY 4.0).
+  - Do NOT upload upstream `engine/` code (no root LICENSE), Roblox terrain
+    textures, `outfits/`, `hair/`, `faces/`, `sfx-kit/`, or
+    `scripts\_voice_audition\` to a public repository.
+  - Full audited license table is in `docs\PIPELINE.md`.
+  - Include disclaimer: "Not affiliated with Roblox Corporation."
+===============================================================================

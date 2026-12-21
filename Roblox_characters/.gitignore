@@ -1,0 +1,49 @@
+# =====================================================================
+# In This Town — Portable Pipeline (.gitignore)
+# Tracks all pipeline code, skills, rules, stories, lockfiles,
+# manifests, and verified CC0 / OFL / MIT / public-domain assets.
+# Excludes generated outputs, secrets, caches, and restricted raw
+# third-party binaries whose terms disallow sharing/uploading.
+#
+# Re-fetch the 132 cached 3D models cleanly on any machine with:
+#   cd engine && node fetch-models.mjs
+# See THIRD_PARTY_NOTICES.md for full provenance & license details.
+# =====================================================================
+
+# --- Dependencies & Python environments ---
+node_modules/
+**/node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# --- Secrets & local environment ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Generated media, caches, logs & OS junk ---
+engine/out/
+engine/stills/
+engine/voice/
+engine/trends/
+engine/.fk-gl
+engine/world.json
+engine/world.txt
+engine/ledger.txt
+engine/storyboard.txt
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- 3D models (use `node engine/fetch-models.mjs` on clone) ---
+# Shuriken Studio forbids uploading/sharing raw .glb files; Polyfork
+# CC BY 4.0 requires attribution. Track index.json so exact IDs match.
+engine/models/*
+!engine/models/index.json
+
+
