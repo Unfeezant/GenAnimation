@@ -47,7 +47,8 @@ param(
   # Roblox (3D) options
   [ValidateSet('voice', 'mouth', 'plan', 'world', 'prep', 'stills', 'video')]
   [string]$Step = 'prep',
-  [string]$Timestamps = '1 6 12 20 30 40 50 58'
+  [string]$Timestamps = '1 6 12 20 30 40 50 58',
+  [switch]$AllowNotes
 )
 
 $ErrorActionPreference = 'Stop'
@@ -275,6 +276,34 @@ print(f'GPU TTS OK (torch {torch.__version__}, cuda={torch.cuda.is_available()})
       }
     }
 
+    function Invoke-RobloxPlan {
+      $planArgs = @('plan-scene.mjs', 'story', '--force')
+      if (-not $AllowNotes) { $planArgs += '--strict' }
+      node @planArgs
+      if ($LASTEXITCODE -ne 0) {
+        if (-not $AllowNotes) {
+          Write-Host '[CONTINUITY GATE] plan-scene.mjs --strict refused mismatches between narration, props, actions, or continuity.' -ForegroundColor Yellow
+          Write-Host '  Fix the listed lines in engine\story.json (and verify ledger.txt), or re-run with -AllowNotes to bypass during drafts.' -ForegroundColor Yellow
+        }
+        Set-MonitorStatus -Flow 'roblox' -State 'error' -Tool '3D Scene Engine' -Task 'Strict continuity gate failed — fix story.json' -Percent 0 -Active 'rb_eng' -PythonExe $PyExe
+        exit $LASTEXITCODE
+      }
+    }
+
+    function Assert-RobloxProblemsClean {
+      $problemsFile = Join-Path $EngineDir 'out\problems.txt'
+      if (-not (Test-Path $problemsFile)) { return }
+      $lines = @(Get-Content $problemsFile | Where-Object { $_.Trim() -ne '' })
+      if ($lines.Count -gt 0) {
+        Write-Host "`n[CONTINUITY GATE] Found $($lines.Count) frame/readability issue(s) in out\problems.txt:" -ForegroundColor Yellow
+        $lines | ForEach-Object { Write-Host "  $_" -ForegroundColor Yellow }
+        if (-not $AllowNotes) {
+          Set-MonitorStatus -Flow 'roblox' -State 'error' -Tool '3D Scene Engine' -Task "$($lines.Count) issue(s) in out\problems.txt" -Percent 95 -Active 'rb_eng' -PythonExe $PyExe
+          throw "Continuity gate blocked final pass ($($lines.Count) issue(s) in out\problems.txt). Fix affected lines with 'node render.mjs line <n>', or pass -AllowNotes for draft preview."
+        }
+      }
+    }
+
     Push-Location $EngineDir
     try {
       switch ($Step) {
@@ -292,9 +321,8 @@ print(f'GPU TTS OK (torch {torch.__version__}, cuda={torch.cuda.is_available()})
         }
         'plan' {
           Require-NodeModules
-          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool '3D Scene Engine' -Task 'Planning shots & validating inline gestures' -Percent 42 -Active 'rb_eng,node' -Done 'runps1,resolve,rb_voice,venv' -PythonExe $PyExe
-          node plan-scene.mjs story --force
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool '3D Scene Engine' -Task 'Planning shots & running strict continuity gate' -Percent 42 -Active 'rb_eng,node' -Done 'runps1,resolve,rb_voice,venv' -PythonExe $PyExe
+          Invoke-RobloxPlan
         }
         'world' {
           Require-NodeModules
@@ -311,9 +339,8 @@ print(f'GPU TTS OK (torch {torch.__version__}, cuda={torch.cuda.is_available()})
           Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool 'Voice & Lip-Sync' -Task 'Building lip-sync envelope' -Percent 34 -Active 'rb_voice,node' -Done 'runps1,resolve,venv' -PythonExe $PyExe
           node mouth.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool '3D Scene Engine' -Task 'Planning scenes & inline gestures' -Percent 40 -Active 'rb_eng,node' -Done 'runps1,resolve,venv,rb_voice' -PythonExe $PyExe
-          node plan-scene.mjs story --force
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool '3D Scene Engine' -Task 'Planning scenes & running strict continuity gate' -Percent 40 -Active 'rb_eng,node' -Done 'runps1,resolve,venv,rb_voice' -PythonExe $PyExe
+          Invoke-RobloxPlan
           node render.mjs world
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
@@ -331,6 +358,7 @@ print(f'GPU TTS OK (torch {torch.__version__}, cuda={torch.cuda.is_available()})
           Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool '3D Scene Engine' -Task "Rendering Roblox 3D MP4 ($outPath)" -Percent 50 -Active 'rb_eng,node' -Done 'runps1,resolve,rb_voice,venv' -Reset -PythonExe $PyExe
           node render.mjs video --out $outPath
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Assert-RobloxProblemsClean
         }
       }
     } finally { Pop-Location }

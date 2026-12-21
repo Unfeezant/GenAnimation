@@ -79,11 +79,12 @@ Every new episode must be directed like a short film, NEVER a narrated slideshow
 Proven on Ep 12 (`yawn_steal_job.mp4` — **~16m 44s** clean total, **8m 14s** render, **-14.0 LUFS**, zero blinking frames):
 
 - **Exact execution order (always):**
-  1. Write `engine/story.json` (`"directed": true`, back up prior `story.json` first).
-  2. Run `.\run.ps1 -Step voice` → `.\run.ps1 -Step mouth` → `.\run.ps1 -Step plan` (or run `chatterbox_voice.py` with the detected `.venv` Python → `node engine\mouth.mjs` → `node engine\plan-scene.mjs story --force`).
-  3. Run `node engine\render.mjs world` to verify real room layouts and anchor coordinates **before** picking final `blocking` coords (never guess `"center"` indoors).
-  4. Run `node engine\render.mjs stills <timestamps> --fresh`, visually inspect `engine/stills/sheet.jpg`, fix issues in one pass, and re-verify only affected timestamps.
-  5. Run **one render at a time:** `node engine\render.mjs video --out "out/<name>.mp4"`, then check `ffprobe`, `ebur128`, and an extracted `4×2` contact sheet from the encoded MP4.
+  1. Write `engine/story.json` (`"directed": true`, define all custom gestures inline in `"gestures"` so the story is portable).
+  2. Run `.\run.ps1 -Step voice` → `.\run.ps1 -Step mouth` → `.\run.ps1 -Step plan` (**runs `--strict` by default**; resolve every say-it-show-it, prop, verb, reaction, and shot-fit error before moving on — use `-AllowNotes` only while drafting).
+  3. Inspect `engine/ledger.txt` (verify persistent positions, facing, and held prop ownership across consecutive lines) and run `node engine\render.mjs world` to verify real room coordinates before finalizing `blocking`.
+  4. Use beat-level `cues` + continuous `act` (and `impacts`) for physical events that cross camera cuts so props and body motion stay synced to the exact spoken word.
+  5. Run `node engine\render.mjs stills <timestamps> --fresh`, visually inspect `engine/stills/sheet.jpg`, fix issues in one pass, and re-verify affected timestamps.
+  6. Run **one render at a time:** `.\run.ps1 -Pipeline roblox -Step video -Out "out/<name>.mp4"` (fails if `out/problems.txt` has any `READ`/`FRAME`/`CLIP` entries unless `-AllowNotes` is passed). Re-render flagged lines with `node render.mjs line <n>`, then check `ffprobe`, `ebur128`, and an extracted `4×2` contact sheet from the encoded MP4.
 - **Verified built-in room/building names:**
   - Use `"building:fire station:garage"` for an indoor garage (NOT `"room:garage"`, which falls back to an outdoor placeholder with a blocking wall!).
   - Use `"building:school:library"` or `"room:hallway"` only after verifying with `render.mjs world` (`building:school` has `classroom`, `cafeteria`, `kitchen`, `library`, `gym`, `principal office`, `bathroom` — no `hallway`).
