@@ -6,9 +6,9 @@ We integrated both requested GitHub repos without mixing incompatible runtimes:
 
 | Component | Source Repo | Role in This Workspace | Status |
 |---|---|---|---|
-| **Active 3D Engine & Renderer** | [`khushhhh-ux/roblox-shorts-engine`](https://github.com/khushhhh-ux/roblox-shorts-engine) | **All scene building, characters (102 Roblox outfits, 54 pixel faces), 29 built-in rooms/towns, PBR textures + normal maps, lip-sync, captions, music/SFX mix, stills QC & MP4 rendering** — lives in [`engine/`](file:///c:/Users/asus/InThisTown/engine) | **ACTIVE (Primary)** |
-| **Directing & Craft Knowledge** | [`29Sandesh/roblox-in-this-town`](https://github.com/29Sandesh/roblox-in-this-town) | Viral pacing, story rules, framing, camera math, lighting & troubleshooting reference rules — lives in [`.agents/skills/roblox-in-this-town/`](file:///c:/Users/asus/InThisTown/.agents/skills/roblox-in-this-town) *(no Roblox Studio MCP required unless Roblox Studio is opened & connected)* | **REFERENCE ONLY** |
-| **Script & Logic Audit** | Local skill | Plot-hole check, plant→payoff lock, physical verbs — [`.agents/skills/story-doctor/`](file:///c:/Users/asus/InThisTown/.agents/skills/story-doctor) | **ACTIVE (Pre-production)** |
+| **Active 3D Engine & Renderer** | [`khushhhh-ux/roblox-shorts-engine`](https://github.com/khushhhh-ux/roblox-shorts-engine) | **All scene building, characters (102 Roblox outfits, 54 pixel faces), 29 built-in rooms/towns, PBR textures + normal maps, lip-sync, captions, music/SFX mix, stills QC & MP4 rendering** — lives in [`engine/`](../engine) | **ACTIVE (Primary)** |
+| **Directing & Craft Knowledge** | [`29Sandesh/roblox-in-this-town`](https://github.com/29Sandesh/roblox-in-this-town) | Viral pacing, story rules, framing, camera math, lighting & troubleshooting reference rules — lives in [`.agents/skills/roblox-in-this-town/`](../.agents/skills/roblox-in-this-town) *(no Roblox Studio MCP required unless Roblox Studio is opened & connected)* | **REFERENCE ONLY** |
+| **Script & Logic Audit** | Local skill | Plot-hole check, plant→payoff lock, physical verbs — [`.agents/skills/story-doctor/`](../.agents/skills/story-doctor) | **ACTIVE (Pre-production)** |
 | **Legacy Remotion Studio** | Prior setup (Ep 01–11) | Preserves all already-rendered videos (`remotion/out/*.mp4`). Do **not** mix Remotion code into new `engine/` builds. | **ARCHIVED / KEEP INTACT** |
 
 ---
@@ -21,7 +21,7 @@ We integrated both requested GitHub repos without mixing incompatible runtimes:
 
 ## The Exact 6-Step Flow for Every New Video
 
-Work inside **`c:\Users\asus\InThisTown\engine\`** (or a clean working folder using `engine/`):
+Work inside **`Roblox_characters/engine/`** (or a clean working folder using `engine/`):
 
 1. **Script & Story Audit (`story-doctor` + `roblox-in-this-town` craft rules)**
    - Sharp 0–3s hook, clear visual rule, planted clues → earned payoff, short teen lines.
@@ -30,7 +30,7 @@ Work inside **`c:\Users\asus\InThisTown\engine\`** (or a clean working folder us
 2. **Voice & Exact Word Timings (100% Local Latest Pipeline!)**
    - **Primary (default — offline, CUDA, expressive teen voice, `-14.0 LUFS`):**
      ```powershell
-     c:\Users\asus\InThisTown\.venv\Scripts\python.exe engine\chatterbox_voice.py
+     ..\.venv\Scripts\python.exe engine\chatterbox_voice.py
      node engine\mouth.mjs
      ```
      Uses **Chatterbox TTS (CUDA)** (`voice_warm_a.wav`), EQ + gentle compression, 2-pass `-14.0 LUFS` loudnorm, local **`faster-whisper`** word alignment, and the engine's dual-band **`mouth.mjs`** formant lip-sync (`voice/voice.mp3`, `voice/timing.json`, `voice/mouth.json`).
