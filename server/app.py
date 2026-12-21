@@ -1,9 +1,14 @@
-"""Private GenAnimation Job Server (FastAPI).
+"""Private GenAnimation Job Server (Hardened FastAPI).
 
 Keeps pipeline templates, orchestration logic, and ALL intermediate elements
-on the server. Issues short-lived HMAC-signed single-job bundles to the
-user's local ephemeral GPU runner, which renders to MP4 and deletes its temp
-copy immediately afterward.
+on the server while rendering runs on the USER's GPU/server.
+
+Security controls:
+  - Separate GENANIM_ADMIN_KEY (admin endpoints) vs GENANIM_API_KEYS (user keys)
+  - Per-user job ownership (sha256(api_key)); blocks cross-user hijacking (403)
+  - Per-user rate limiting, cooldown, max active jobs, and disk cleanup (429)
+  - Short-lived HMAC-signed ONE-TIME bundle downloads (410 on replay)
+  - Monotonic, locked progress updates (409 after completion, 400 on rollback)
 """
 
 from __future__ import annotations
@@ -15,9 +20,12 @@ import json
 import os
 import re
 import secrets
+import shutil
+import threading
 import time
 import uuid
 import zipfile
+from collections import defaultdict, deque
 from pathlib import Path
 from typing import Any, Literal
 
@@ -26,7 +34,7 @@ from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
-WORKSPACE_ROOT = BASE_DIR.parent
+UI_FILE = BASE_DIR / "ui.html"
 
 
 def _load_dotenv(dotenv_path: Path) -> None:
@@ -51,13 +59,24 @@ if not JOBS_DIR.is_absolute():
     JOBS_DIR = BASE_DIR / JOBS_DIR
 
 BUNDLE_TTL_SECONDS = int(os.getenv("GENANIM_BUNDLE_TTL_SECONDS", "900"))
+MAX_ACTIVE_JOBS_PER_USER = int(os.getenv("GENANIM_MAX_ACTIVE_JOBS_PER_USER", "1"))
+MAX_JOBS_PER_HOUR = int(os.getenv("GENANIM_MAX_JOBS_PER_HOUR", "10"))
+MIN_JOB_INTERVAL_SEC = float(os.getenv("GENANIM_MIN_JOB_INTERVAL_SEC", "15"))
+JOB_RETENTION_SEC = int(os.getenv("GENANIM_JOB_RETENTION_SEC", "86400"))
+MAX_STORED_JOBS = int(os.getenv("GENANIM_MAX_STORED_JOBS", "200"))
+
 SIGNING_SECRET = os.getenv("GENANIM_SIGNING_SECRET") or secrets.token_hex(32)
+ADMIN_KEY = os.getenv("GENANIM_ADMIN_KEY", "").strip()
 RAW_API_KEYS = os.getenv("GENANIM_API_KEYS", "")
-VALID_API_KEYS = {k.strip() for k in RAW_API_KEYS.split(",") if k.strip()}
+VALID_USER_KEYS = {k.strip() for k in RAW_API_KEYS.split(",") if k.strip()}
+
+_RATE_LOCK = threading.Lock()
+_JOB_TIMESTAMPS: dict[str, deque[float]] = defaultdict(deque)
+_LAST_PROGRESS_TS: dict[str, float] = {}
 
 app = FastAPI(
     title="GenAnimation Private Job Server",
-    version="0.2.0",
+    version="0.3.0",
     docs_url=None,
     redoc_url=None,
     openapi_url=None,
@@ -69,9 +88,6 @@ class CreateJobRequest(BaseModel):
     title: str = Field(..., min_length=1, max_length=120)
     script: str = Field(..., min_length=1, max_length=20000)
     options: dict[str, Any] = Field(default_factory=dict)
-
-
-UI_FILE = BASE_DIR / "ui.html"
 
 
 class CompleteJobRequest(BaseModel):
@@ -89,26 +105,136 @@ class ProgressJobRequest(BaseModel):
     detail: str = Field(default="", max_length=500)
 
 
-def require_api_key(x_api_key: str = Header(default="", alias="X-API-Key")) -> str:
-    if not VALID_API_KEYS:
-        raise HTTPException(
-            status_code=503,
-            detail="Server misconfigured: set GENANIM_API_KEYS before accepting requests.",
-        )
-    if not any(hmac.compare_digest(x_api_key, key) for key in VALID_API_KEYS):
+def _hash_key(api_key: str) -> str:
+    return hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:24]
+
+
+def _is_admin_key(candidate: str) -> bool:
+    return bool(ADMIN_KEY and candidate and hmac.compare_digest(candidate, ADMIN_KEY))
+
+
+def _is_user_key(candidate: str) -> bool:
+    return bool(candidate and any(hmac.compare_digest(candidate, k) for k in VALID_USER_KEYS))
+
+
+def require_admin_key(x_api_key: str = Header(default="", alias="X-API-Key")) -> str:
+    if not ADMIN_KEY:
+        raise HTTPException(status_code=503, detail="Admin key is not configured.")
+    if not _is_admin_key(x_api_key):
+        # User keys get 403; missing/unknown keys get 401
+        if _is_user_key(x_api_key):
+            raise HTTPException(status_code=403, detail="Admin privileges required.")
         raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key.")
     return x_api_key
 
 
-def _sign_bundle(job_id: str, expires: int) -> str:
-    msg = f"{job_id}:{expires}".encode("utf-8")
+def require_user_key(x_api_key: str = Header(default="", alias="X-API-Key")) -> str:
+    if not VALID_USER_KEYS and not ADMIN_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="Server misconfigured: set GENANIM_API_KEYS before accepting requests.",
+        )
+    if _is_user_key(x_api_key) or _is_admin_key(x_api_key):
+        return x_api_key
+    raise HTTPException(status_code=401, detail="Invalid or missing X-API-Key.")
+
+
+def _assert_job_owner(meta: dict[str, Any], caller_key: str) -> None:
+    if _is_admin_key(caller_key):
+        return
+    owner_hash = str(meta.get("owner_hash", ""))
+    if not owner_hash or not hmac.compare_digest(owner_hash, _hash_key(caller_key)):
+        raise HTTPException(status_code=403, detail="You do not own this job.")
+
+
+def _enforce_rate_limit(owner_hash: str) -> None:
+    now = time.time()
+    cutoff = now - 3600.0
+    with _RATE_LOCK:
+        dq = _JOB_TIMESTAMPS[owner_hash]
+        while dq and dq[0] < cutoff:
+            dq.popleft()
+        if dq and MIN_JOB_INTERVAL_SEC > 0 and (now - dq[-1]) < MIN_JOB_INTERVAL_SEC:
+            wait_s = int(MIN_JOB_INTERVAL_SEC - (now - dq[-1])) + 1
+            raise HTTPException(
+                status_code=429,
+                detail=f"Too many requests. Please wait {wait_s}s before creating another job.",
+            )
+        if len(dq) >= MAX_JOBS_PER_HOUR:
+            raise HTTPException(
+                status_code=429,
+                detail=f"Hourly job limit reached ({MAX_JOBS_PER_HOUR}/hour).",
+            )
+        dq.append(now)
+
+
+def _count_active_jobs_for_owner(owner_hash: str) -> int:
+    if not JOBS_DIR.is_dir():
+        return 0
+    now = time.time()
+    count = 0
+    for entry in JOBS_DIR.iterdir():
+        sf = entry / "status.json"
+        if not entry.is_dir() or not sf.is_file():
+            continue
+        try:
+            meta = json.loads(sf.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if (
+            meta.get("owner_hash") == owner_hash
+            and meta.get("status") in ("ready", "running")
+            and (now - float(meta.get("updated_at", 0))) < BUNDLE_TTL_SECONDS
+        ):
+            count += 1
+    return count
+
+
+def _cleanup_old_jobs() -> None:
+    """Remove expired intermediate folders and prune old/excess job directories."""
+    if not JOBS_DIR.is_dir():
+        return
+    now = time.time()
+    entries: list[tuple[float, Path]] = []
+    for entry in JOBS_DIR.iterdir():
+        if not entry.is_dir():
+            continue
+        sf = entry / "status.json"
+        updated = entry.stat().st_mtime
+        if sf.is_file():
+            try:
+                meta = json.loads(sf.read_text(encoding="utf-8"))
+                updated = float(meta.get("updated_at", updated))
+                # Wipe intermediates if bundle expired or job finished
+                inter = entry / "intermediates"
+                if inter.is_dir() and (
+                    meta.get("status") in ("done", "failed")
+                    or meta.get("bundle_downloaded")
+                    or (now - float(meta.get("created_at", updated))) > BUNDLE_TTL_SECONDS
+                ):
+                    shutil.rmtree(inter, ignore_errors=True)
+            except (OSError, json.JSONDecodeError):
+                pass
+        if (now - updated) > JOB_RETENTION_SEC:
+            shutil.rmtree(entry, ignore_errors=True)
+            continue
+        entries.append((updated, entry))
+
+    if len(entries) > MAX_STORED_JOBS:
+        entries.sort(key=lambda item: item[0])
+        for _, old_dir in entries[: len(entries) - MAX_STORED_JOBS]:
+            shutil.rmtree(old_dir, ignore_errors=True)
+
+
+def _sign_bundle(job_id: str, expires: int, nonce: str) -> str:
+    msg = f"{job_id}:{expires}:{nonce}".encode("utf-8")
     return hmac.new(SIGNING_SECRET.encode("utf-8"), msg, hashlib.sha256).hexdigest()
 
 
-def _verify_signature(job_id: str, expires: int, sig: str) -> None:
+def _verify_signature(job_id: str, expires: int, nonce: str, sig: str) -> None:
     if int(time.time()) > expires:
         raise HTTPException(status_code=403, detail="Signed bundle URL has expired.")
-    expected = _sign_bundle(job_id, expires)
+    expected = _sign_bundle(job_id, expires, nonce)
     if not hmac.compare_digest(expected, sig):
         raise HTTPException(status_code=403, detail="Invalid bundle signature.")
 
@@ -123,7 +249,6 @@ def _safe_job_dir(job_id: str) -> Path:
 
 
 def _split_script_lines(script: str) -> list[str]:
-    """Split a script into clean non-empty narration lines/sentences."""
     lines: list[str] = []
     for raw_line in script.splitlines():
         cleaned = raw_line.strip()
@@ -301,7 +426,7 @@ def _pipeline_output_node(pipeline: str) -> str:
 
 
 def _sanitize_live_job(meta: dict[str, Any]) -> dict[str, Any]:
-    """Return strictly non-sensitive live telemetry (never exposes scripts, titles, or URLs)."""
+    """Return strictly non-sensitive live telemetry (no scripts, titles, keys, or URLs)."""
     now = time.time()
     created_at = float(meta.get("created_at", now))
     updated_at = float(meta.get("updated_at", created_at))
@@ -329,6 +454,11 @@ def _sanitize_live_job(meta: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _strip_private_meta(meta: dict[str, Any]) -> dict[str, Any]:
+    """Strip internal fields like owner_hash and bundle_nonce from API responses."""
+    return {k: v for k, v in meta.items() if k not in ("owner_hash", "bundle_nonce")}
+
+
 @app.get("/", response_class=HTMLResponse)
 def root() -> HTMLResponse:
     if UI_FILE.is_file():
@@ -340,17 +470,29 @@ def root() -> HTMLResponse:
 
 
 @app.get("/api/info")
-def api_info(_key: str = Depends(require_api_key)) -> dict[str, Any]:
+def api_info(_admin: str = Depends(require_admin_key)) -> dict[str, Any]:
     return {
         "service": "GenAnimation Private Job Server",
         "status": "online",
         "pipelines": ["2.5d", "2d", "roblox"],
+        "limits": {
+            "bundle_ttl_seconds": BUNDLE_TTL_SECONDS,
+            "max_active_jobs_per_user": MAX_ACTIVE_JOBS_PER_USER,
+            "max_jobs_per_hour": MAX_JOBS_PER_HOUR,
+            "min_job_interval_sec": MIN_JOB_INTERVAL_SEC,
+        },
     }
+
+
+@app.get("/health")
+def health(_admin: str = Depends(require_admin_key)) -> dict[str, str]:
+    return {"status": "ok"}
 
 
 @app.get("/api/live")
 def live_status() -> dict[str, Any]:
     """Sanitized real-time status feed for the dashboard (no scripts, secrets, or bundle URLs)."""
+    _cleanup_old_jobs()
     now = time.time()
     all_jobs: list[dict[str, Any]] = []
     if JOBS_DIR.is_dir():
@@ -367,7 +509,7 @@ def live_status() -> dict[str, Any]:
     active = [
         _sanitize_live_job(m)
         for m in all_jobs
-        if m.get("status") in ("ready", "running") and (now - float(m.get("updated_at", 0))) < 3600
+        if m.get("status") in ("ready", "running") and (now - float(m.get("updated_at", 0))) < BUNDLE_TTL_SECONDS
     ]
     recent = [_sanitize_live_job(m) for m in all_jobs[:6]]
     return {
@@ -382,18 +524,26 @@ def live_status() -> dict[str, Any]:
     }
 
 
-@app.get("/health")
-def health(_key: str = Depends(require_api_key)) -> dict[str, str]:
-    return {"status": "ok"}
-
-
 @app.post("/api/jobs")
 def create_job(
     req: CreateJobRequest,
     request: Request,
-    _key: str = Depends(require_api_key),
+    caller_key: str = Depends(require_user_key),
 ) -> dict[str, Any]:
+    _cleanup_old_jobs()
+    owner_hash = _hash_key(caller_key)
+
+    if not _is_admin_key(caller_key):
+        active_for_user = _count_active_jobs_for_owner(owner_hash)
+        if active_for_user >= MAX_ACTIVE_JOBS_PER_USER:
+            raise HTTPException(
+                status_code=429,
+                detail=f"You already have {active_for_user} active job(s). Finish it before starting another.",
+            )
+        _enforce_rate_limit(owner_hash)
+
     job_id = uuid.uuid4().hex
+    bundle_nonce = secrets.token_hex(16)
     job_dir = _safe_job_dir(job_id)
     job_dir.mkdir(parents=True, exist_ok=True)
 
@@ -402,6 +552,9 @@ def create_job(
     now = time.time()
     meta = {
         "job_id": job_id,
+        "owner_hash": owner_hash,
+        "bundle_nonce": bundle_nonce,
+        "bundle_downloaded": False,
         "pipeline": req.pipeline,
         "title": req.title,
         "status": "ready",
@@ -412,12 +565,12 @@ def create_job(
         "eta_sec": None,
         "created_at": now,
         "updated_at": now,
-        "detail": "Waiting for local GPU runner to download temporary job bundle.",
+        "detail": "Waiting for user's GPU runner to download one-time job bundle.",
     }
     _write_json(job_dir / "status.json", meta)
 
     expires = int(now) + BUNDLE_TTL_SECONDS
-    sig = _sign_bundle(job_id, expires)
+    sig = _sign_bundle(job_id, expires, bundle_nonce)
     base = str(request.base_url).rstrip("/")
 
     return {
@@ -425,7 +578,7 @@ def create_job(
         "pipeline": req.pipeline,
         "status": "ready",
         "expires_at": expires,
-        "bundle_url": f"{base}/api/jobs/{job_id}/bundle?expires={expires}&sig={sig}",
+        "bundle_url": f"{base}/api/jobs/{job_id}/bundle?expires={expires}&nonce={bundle_nonce}&sig={sig}",
         "progress_url": f"{base}/api/jobs/{job_id}/progress",
         "complete_url": f"{base}/api/jobs/{job_id}/complete",
     }
@@ -435,14 +588,26 @@ def create_job(
 def download_bundle(
     job_id: str,
     expires: int = Query(...),
+    nonce: str = Query(...),
     sig: str = Query(...),
 ) -> StreamingResponse:
-    _verify_signature(job_id, expires, sig)
+    _verify_signature(job_id, expires, nonce, sig)
     job_dir = _safe_job_dir(job_id)
+    status_file = job_dir / "status.json"
     intermediates = job_dir / "intermediates"
-    if not intermediates.is_dir():
-        raise HTTPException(status_code=404, detail="Job bundle not found.")
 
+    if not status_file.is_file():
+        raise HTTPException(status_code=404, detail="Job not found.")
+
+    meta = json.loads(status_file.read_text(encoding="utf-8"))
+    if not hmac.compare_digest(str(meta.get("bundle_nonce", "")), nonce):
+        raise HTTPException(status_code=403, detail="Invalid bundle nonce.")
+    if meta.get("bundle_downloaded"):
+        raise HTTPException(status_code=410, detail="One-time job bundle has already been downloaded.")
+    if not intermediates.is_dir():
+        raise HTTPException(status_code=410, detail="Job bundle is no longer available.")
+
+    # Zip in memory then immediately mark used and delete server-side intermediates
     mem = io.BytesIO()
     with zipfile.ZipFile(mem, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
         for file_path in sorted(intermediates.rglob("*")):
@@ -451,22 +616,17 @@ def download_bundle(
                 zf.write(file_path, arcname=arcname)
     mem.seek(0)
 
-    status_file = job_dir / "status.json"
-    if status_file.is_file():
-        try:
-            meta = json.loads(status_file.read_text(encoding="utf-8"))
-            if meta.get("status") == "ready":
-                pipe = str(meta.get("pipeline", ""))
-                meta["status"] = "running"
-                meta["stage"] = "Sending temporary files to user's GPU"
-                meta["tool"] = "Signed Job Transfer"
-                meta["active_nodes"] = ["core", "venv", _pipeline_render_node(pipe)]
-                meta["progress"] = max(float(meta.get("progress", 0.0)), 22.0)
-                meta["updated_at"] = time.time()
-                meta["detail"] = "Single-job bundle downloaded into temporary workspace."
-                _write_json(status_file, meta)
-        except (OSError, json.JSONDecodeError):
-            pass
+    pipe = str(meta.get("pipeline", ""))
+    meta["bundle_downloaded"] = True
+    meta["status"] = "running"
+    meta["stage"] = "Sending temporary files to user's GPU"
+    meta["tool"] = "One-Time Job Transfer"
+    meta["active_nodes"] = ["core", "venv", _pipeline_render_node(pipe)]
+    meta["progress"] = max(float(meta.get("progress", 0.0)), 22.0)
+    meta["updated_at"] = time.time()
+    meta["detail"] = "One-time bundle delivered; server copy removed."
+    _write_json(status_file, meta)
+    shutil.rmtree(intermediates, ignore_errors=True)
 
     headers = {
         "Content-Disposition": f'attachment; filename="genanim-{job_id}.zip"',
@@ -479,7 +639,7 @@ def download_bundle(
 def report_progress(
     job_id: str,
     body: ProgressJobRequest,
-    _key: str = Depends(require_api_key),
+    caller_key: str = Depends(require_user_key),
 ) -> dict[str, Any]:
     job_dir = _safe_job_dir(job_id)
     status_file = job_dir / "status.json"
@@ -487,7 +647,23 @@ def report_progress(
         raise HTTPException(status_code=404, detail="Job not found.")
 
     meta = json.loads(status_file.read_text(encoding="utf-8"))
-    created_at = float(meta.get("created_at", time.time()))
+    _assert_job_owner(meta, caller_key)
+
+    if meta.get("status") in ("done", "failed"):
+        raise HTTPException(status_code=409, detail="Job is already finalized and locked.")
+
+    prev_progress = float(meta.get("progress", 0.0))
+    if body.progress < prev_progress:
+        raise HTTPException(status_code=400, detail="Progress cannot move backwards.")
+
+    now = time.time()
+    with _RATE_LOCK:
+        last_ts = _LAST_PROGRESS_TS.get(job_id, 0.0)
+        if (now - last_ts) < 0.4:
+            raise HTTPException(status_code=429, detail="Progress updates sent too quickly.")
+        _LAST_PROGRESS_TS[job_id] = now
+
+    created_at = float(meta.get("created_at", now))
     meta["status"] = "running"
     meta["stage"] = body.stage
     meta["tool"] = body.tool or meta.get("tool", "")
@@ -495,7 +671,7 @@ def report_progress(
     meta["progress"] = round(body.progress, 1)
     meta["eta_sec"] = _compute_eta_sec(created_at, body.progress, body.eta_sec)
     meta["detail"] = body.detail
-    meta["updated_at"] = time.time()
+    meta["updated_at"] = now
     _write_json(status_file, meta)
     return _sanitize_live_job(meta)
 
@@ -504,7 +680,7 @@ def report_progress(
 def complete_job(
     job_id: str,
     body: CompleteJobRequest,
-    _key: str = Depends(require_api_key),
+    caller_key: str = Depends(require_user_key),
 ) -> dict[str, Any]:
     job_dir = _safe_job_dir(job_id)
     status_file = job_dir / "status.json"
@@ -512,6 +688,11 @@ def complete_job(
         raise HTTPException(status_code=404, detail="Job not found.")
 
     meta = json.loads(status_file.read_text(encoding="utf-8"))
+    _assert_job_owner(meta, caller_key)
+
+    if meta.get("status") in ("done", "failed"):
+        raise HTTPException(status_code=409, detail="Job is already finalized and locked.")
+
     pipe = str(meta.get("pipeline", ""))
     meta["status"] = body.status
     meta["detail"] = body.detail
@@ -529,13 +710,18 @@ def complete_job(
         meta["eta_sec"] = None
     meta["updated_at"] = time.time()
     _write_json(status_file, meta)
-    return meta
+    shutil.rmtree(job_dir / "intermediates", ignore_errors=True)
+    with _RATE_LOCK:
+        _LAST_PROGRESS_TS.pop(job_id, None)
+    return _strip_private_meta(meta)
 
 
 @app.get("/api/jobs/{job_id}")
-def get_job(job_id: str, _key: str = Depends(require_api_key)) -> dict[str, Any]:
+def get_job(job_id: str, caller_key: str = Depends(require_user_key)) -> dict[str, Any]:
     job_dir = _safe_job_dir(job_id)
     status_file = job_dir / "status.json"
     if not status_file.is_file():
         raise HTTPException(status_code=404, detail="Job not found.")
-    return json.loads(status_file.read_text(encoding="utf-8"))
+    meta = json.loads(status_file.read_text(encoding="utf-8"))
+    _assert_job_owner(meta, caller_key)
+    return _strip_private_meta(meta)
