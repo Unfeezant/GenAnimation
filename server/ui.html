@@ -1,28 +1,11 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="light">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>GenAnimation</title>
   <style>
     :root {
-      --bg: #fafafa;
-      --surface: #ffffff;
-      --surface-2: #f4f4f5;
-      --border: #e4e4e7;
-      --text: #111113;
-      --muted: #6b7280;
-      --accent: #111113;
-      --accent-text: #ffffff;
-      --c-25d: #c2410c;
-      --c-2d: #047857;
-      --c-roblox: #0369a1;
-      --c-shared: #52525b;
-      --c-live: #15803d;
-      --c-err: #b91c1c;
-    }
-
-    html[data-theme="dark"] {
       --bg: #0c0c0e;
       --surface: #121215;
       --surface-2: #19191d;
@@ -423,7 +406,6 @@
       </div>
       <div class="actions">
         <button class="btn ghost" id="previewBtn" type="button">Preview</button>
-        <button class="btn ghost" id="themeBtn" type="button">Dark</button>
         <button class="btn primary" id="getKeyBtn" type="button">Get API Key</button>
       </div>
     </header>
@@ -877,14 +859,6 @@
         i = (i + 1) % previewSteps.length;
         updateMonitor({ ...previewSteps[i], status: previewSteps[i].status || 'running', job_ref: 'demo01' }, true);
       }, 1700);
-    });
-
-    // Theme toggle (defaults to clean light mode)
-    document.getElementById('themeBtn').addEventListener('click', (e) => {
-      const root = document.documentElement;
-      const next = root.dataset.theme === 'light' ? 'dark' : 'light';
-      root.dataset.theme = next;
-      e.currentTarget.textContent = next === 'light' ? 'Dark' : 'Light';
     });
 
     // Key claim modal
