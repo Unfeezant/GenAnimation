@@ -1,5 +1,26 @@
 # GenAnimation — Root Agent Instructions
 
+## Automatic First-Time Setup (Do This First If Tools Are Missing)
+Users do **not** need to manually download prerequisites. Whenever setting up this repo on a new machine:
+
+1. **Check required tools** (`python`, `ffmpeg`, `ffprobe`, `node`, `npm`). On Windows, auto-install anything missing with `winget`:
+   ```powershell
+   # Install only what is missing:
+   winget install -e --id Python.Python.3.12 --accept-source-agreements --accept-package-agreements
+   winget install -e --id Gyan.FFmpeg --accept-source-agreements --accept-package-agreements
+   winget install -e --id OpenJS.NodeJS.LTS --accept-source-agreements --accept-package-agreements
+   ```
+   *(Refresh PATH in the session after installing, or locate binaries directly via `shared/resolve_tools.ps1`.)*
+2. **Create the shared Python environment** if `.venv\` does not exist:
+   ```powershell
+   py -3.12 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install --upgrade pip
+   .\.venv\Scripts\python.exe -m pip install pyyaml pydantic pillow numpy edge-tts
+   ```
+3. **Install style-specific Node packages only when needed** (e.g., `npm install` inside `2.5D(stickman)\remotion\` or `Roblox_characters\engine\`).
+4. **Voiceover backend:** Default to local free TTS (`edge-tts` / Chatterbox if GPU packages are installed). Only ask the user for a personal Hugging Face `HF_TOKEN` if they explicitly choose gated `indic_parler` Hindi emotional TTS. Never commit tokens or `.env` files.
+5. **Confirm setup** and ask the user for their **video idea** and **style** (`2.5d`, `2d`, `roblox`, or a new custom style they want to teach you).
+
 ## Mandatory Live Retro Pipeline Monitor (ALWAYS DO THIS)
 Whenever a user asks to generate, render, or preview **any** video in this repository (`2.5d`, `2d`, or `roblox`), you MUST:
 
