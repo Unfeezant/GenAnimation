@@ -58,6 +58,9 @@ JOBS_DIR = Path(os.getenv("GENANIM_JOBS_DIR", str(BASE_DIR / "jobs")))
 if not JOBS_DIR.is_absolute():
     JOBS_DIR = BASE_DIR / JOBS_DIR
 
+KEYS_FILE = BASE_DIR / "keys.json"
+KEY_CLAIM_COOLDOWN_SEC = int(os.getenv("GENANIM_KEY_CLAIM_COOLDOWN_SEC", "86400"))
+
 BUNDLE_TTL_SECONDS = int(os.getenv("GENANIM_BUNDLE_TTL_SECONDS", "900"))
 MAX_ACTIVE_JOBS_PER_USER = int(os.getenv("GENANIM_MAX_ACTIVE_JOBS_PER_USER", "1"))
 MAX_JOBS_PER_HOUR = int(os.getenv("GENANIM_MAX_JOBS_PER_HOUR", "10"))
@@ -68,9 +71,10 @@ MAX_STORED_JOBS = int(os.getenv("GENANIM_MAX_STORED_JOBS", "200"))
 SIGNING_SECRET = os.getenv("GENANIM_SIGNING_SECRET") or secrets.token_hex(32)
 ADMIN_KEY = os.getenv("GENANIM_ADMIN_KEY", "").strip()
 RAW_API_KEYS = os.getenv("GENANIM_API_KEYS", "")
-VALID_USER_KEYS = {k.strip() for k in RAW_API_KEYS.split(",") if k.strip()}
+STATIC_USER_KEYS = {k.strip() for k in RAW_API_KEYS.split(",") if k.strip()}
 
 _RATE_LOCK = threading.Lock()
+_KEYS_LOCK = threading.Lock()
 _JOB_TIMESTAMPS: dict[str, deque[float]] = defaultdict(deque)
 _LAST_PROGRESS_TS: dict[str, float] = {}
 
@@ -105,6 +109,34 @@ class ProgressJobRequest(BaseModel):
     detail: str = Field(default="", max_length=500)
 
 
+def _load_key_pool() -> list[dict[str, Any]]:
+    if not KEYS_FILE.is_file():
+        return []
+    try:
+        data = json.loads(KEYS_FILE.read_text(encoding="utf-8"))
+        return data if isinstance(data, list) else []
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def _save_key_pool(pool: list[dict[str, Any]]) -> None:
+    tmp = KEYS_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(pool, indent=2), encoding="utf-8")
+    tmp.replace(KEYS_FILE)
+
+
+def _client_ip_hash(request: Request) -> str:
+    fwd = request.headers.get("cf-connecting-ip") or request.headers.get("x-forwarded-for", "").split(",")[0].strip()
+    ip = fwd or (request.client.host if request.client else "unknown")
+    return hashlib.sha256(f"{SIGNING_SECRET}:{ip}".encode("utf-8")).hexdigest()[:24]
+
+
+def _mask_key(key: str) -> str:
+    if len(key) <= 10:
+        return "***"
+    return f"{key[:6]}...{key[-4:]}"
+
+
 def _hash_key(api_key: str) -> str:
     return hashlib.sha256(api_key.encode("utf-8")).hexdigest()[:24]
 
@@ -114,7 +146,15 @@ def _is_admin_key(candidate: str) -> bool:
 
 
 def _is_user_key(candidate: str) -> bool:
-    return bool(candidate and any(hmac.compare_digest(candidate, k) for k in VALID_USER_KEYS))
+    if not candidate:
+        return False
+    if any(hmac.compare_digest(candidate, k) for k in STATIC_USER_KEYS):
+        return True
+    with _KEYS_LOCK:
+        for entry in _load_key_pool():
+            if entry.get("status") == "claimed" and hmac.compare_digest(candidate, str(entry.get("key", ""))):
+                return True
+    return False
 
 
 def require_admin_key(x_api_key: str = Header(default="", alias="X-API-Key")) -> str:
@@ -129,7 +169,7 @@ def require_admin_key(x_api_key: str = Header(default="", alias="X-API-Key")) ->
 
 
 def require_user_key(x_api_key: str = Header(default="", alias="X-API-Key")) -> str:
-    if not VALID_USER_KEYS and not ADMIN_KEY:
+    if not STATIC_USER_KEYS and not ADMIN_KEY and not _load_key_pool():
         raise HTTPException(
             status_code=503,
             detail="Server misconfigured: set GENANIM_API_KEYS before accepting requests.",
@@ -467,6 +507,121 @@ def root() -> HTMLResponse:
             headers={"Cache-Control": "no-store"},
         )
     return HTMLResponse(content="<h1>GenAnimation</h1><p>UI file missing.</p>", status_code=503)
+
+
+class RevokeKeyRequest(BaseModel):
+    key: str = Field(..., min_length=4, max_length=200)
+
+
+@app.get("/api/keys/availability")
+def key_availability() -> dict[str, int]:
+    """Public count only — never leaks any key values."""
+    with _KEYS_LOCK:
+        pool = _load_key_pool()
+    return {"available": sum(1 for e in pool if e.get("status") == "available")}
+
+
+@app.post("/api/keys/claim")
+def claim_random_key(request: Request) -> dict[str, Any]:
+    """Assign one random available user API key (limited per IP cooldown)."""
+    ip_hash = _client_ip_hash(request)
+    now = time.time()
+    with _KEYS_LOCK:
+        pool = _load_key_pool()
+        if not pool:
+            raise HTTPException(status_code=503, detail="No API key pool configured yet.")
+
+        # Block rapid repeat claims from the same IP hash
+        for entry in pool:
+            if (
+                entry.get("claimed_ip_hash") == ip_hash
+                and (now - float(entry.get("claimed_at", 0))) < KEY_CLAIM_COOLDOWN_SEC
+            ):
+                wait_h = max(1, int((KEY_CLAIM_COOLDOWN_SEC - (now - float(entry.get("claimed_at", 0)))) / 3600))
+                raise HTTPException(
+                    status_code=429,
+                    detail=f"You already claimed a key recently. Try again in ~{wait_h}h.",
+                )
+
+        available_indices = [i for i, e in enumerate(pool) if e.get("status") == "available"]
+        if not available_indices:
+            raise HTTPException(status_code=409, detail="All API keys are currently claimed. Ask the owner to generate more.")
+
+        idx = secrets.choice(available_indices)
+        chosen = pool[idx]
+        chosen["status"] = "claimed"
+        chosen["claimed_at"] = now
+        chosen["claimed_ip_hash"] = ip_hash
+        _save_key_pool(pool)
+        remaining = len(available_indices) - 1
+
+    return {
+        "api_key": chosen["key"],
+        "remaining": remaining,
+        "notice": "Save this key now — it is shown only once.",
+    }
+
+
+@app.get("/api/admin/keys")
+def admin_list_keys(_admin: str = Depends(require_admin_key)) -> dict[str, Any]:
+    with _KEYS_LOCK:
+        pool = _load_key_pool()
+    return {
+        "total": len(pool),
+        "available": sum(1 for e in pool if e.get("status") == "available"),
+        "claimed": sum(1 for e in pool if e.get("status") == "claimed"),
+        "revoked": sum(1 for e in pool if e.get("status") == "revoked"),
+        "keys": [
+            {
+                "masked": _mask_key(str(e.get("key", ""))),
+                "status": e.get("status"),
+                "claimed_at": e.get("claimed_at"),
+            }
+            for e in pool
+        ],
+    }
+
+
+@app.post("/api/admin/keys/generate")
+def admin_generate_keys(
+    count: int = Query(default=10, ge=1, le=200),
+    _admin: str = Depends(require_admin_key),
+) -> dict[str, Any]:
+    now = time.time()
+    with _KEYS_LOCK:
+        pool = _load_key_pool()
+        existing = {str(e.get("key", "")) for e in pool}
+        added = 0
+        while added < count:
+            candidate = "ga_" + secrets.token_urlsafe(24)
+            if candidate in existing:
+                continue
+            existing.add(candidate)
+            pool.append({"key": candidate, "status": "available", "created_at": now})
+            added += 1
+        _save_key_pool(pool)
+        avail = sum(1 for e in pool if e.get("status") == "available")
+    return {"added": added, "available": avail, "total": len(pool)}
+
+
+@app.post("/api/admin/keys/revoke")
+def admin_revoke_key(
+    body: RevokeKeyRequest,
+    _admin: str = Depends(require_admin_key),
+) -> dict[str, Any]:
+    with _KEYS_LOCK:
+        pool = _load_key_pool()
+        found = False
+        for entry in pool:
+            k = str(entry.get("key", ""))
+            if hmac.compare_digest(k, body.key) or _mask_key(k) == body.key:
+                entry["status"] = "revoked"
+                entry["revoked_at"] = time.time()
+                found = True
+        if not found:
+            raise HTTPException(status_code=404, detail="Key not found.")
+        _save_key_pool(pool)
+    return {"status": "revoked"}
 
 
 @app.get("/api/info")

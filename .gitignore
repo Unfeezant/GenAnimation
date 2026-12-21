@@ -32,6 +32,7 @@ out/
 stills/
 _runtime/
 server/jobs/
+server/keys.json
 
 # --- OS metadata ---
 .DS_Store
