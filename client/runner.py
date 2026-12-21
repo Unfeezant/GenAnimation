@@ -27,6 +27,19 @@ from typing import Any
 CONFIG_PATH = Path.home() / ".genanim" / "config.json"
 
 
+def _resolve_tools_python() -> str:
+    """Prefer the persistent tools-only venv created by setup.ps1 (public packages only)."""
+    local_app = os.environ.get("LOCALAPPDATA")
+    if local_app:
+        win_venv = Path(local_app) / "GenAnimation" / "venv" / "Scripts" / "python.exe"
+        if win_venv.is_file():
+            return str(win_venv)
+    posix_venv = Path.home() / ".genanim" / "venv" / "bin" / "python"
+    if posix_venv.is_file():
+        return str(posix_venv)
+    return sys.executable
+
+
 def _load_config() -> dict[str, str]:
     if not CONFIG_PATH.is_file():
         return {}
@@ -206,8 +219,9 @@ def _render_job(args: argparse.Namespace) -> int:
             script_path = (work_dir / entry_script).resolve()
             if work_dir.resolve() not in script_path.parents:
                 raise RuntimeError("Blocked unsafe entry_script path in manifest.json.")
+            tools_py = _resolve_tools_python()
             proc = subprocess.run(
-                [sys.executable, str(script_path), "--work-dir", str(work_dir), "--output", str(temp_out)],
+                [tools_py, str(script_path), "--work-dir", str(work_dir), "--output", str(temp_out)],
                 cwd=work_dir,
                 check=False,
             )

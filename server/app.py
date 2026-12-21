@@ -608,7 +608,11 @@ def main() -> int:
     env = os.environ.copy()
     env["STUDIO_SHARED_PYTHON"] = sys.executable
 
-    subprocess.run([sys.executable, "chatterbox_voice.py"], cwd=engine, env=env, check=False)
+    voice_mp3 = engine / "voice" / "voice.mp3"
+    cb_res = subprocess.run([sys.executable, "chatterbox_voice.py"], cwd=engine, env=env, check=False)
+    if cb_res.returncode != 0 or not voice_mp3.is_file():
+        # Fall back cleanly to the shared free Edge TTS route when GPU Chatterbox isn't installed
+        subprocess.run([node_cmd, "voice.mjs", "make", "--provider", "free"], cwd=engine, env=env, check=True)
     subprocess.run([node_cmd, "mouth.mjs"], cwd=engine, env=env, check=True)
     subprocess.run([node_cmd, "plan-scene.mjs", "story", "--force"], cwd=engine, env=env, check=True)
     subprocess.run([node_cmd, "render.mjs", "world"], cwd=engine, env=env, check=True)
@@ -654,6 +658,13 @@ def _pack_renderer_code(pipeline: str, out_dir: Path) -> None:
         if idx_file.is_file():
             (pipe_dst / "engine" / "models").mkdir(parents=True, exist_ok=True)
             shutil.copy2(idx_file, pipe_dst / "engine" / "models" / "index.json")
+        # Include lightweight JSON catalog metadata required by plan-scene.mjs / character.mjs / lists.mjs
+        for rel_json in ("outfits/catalog.json", "hair/index.json", "faces/pack.json", "faces/catalog.json"):
+            jf = src_root / rel_json
+            if jf.is_file():
+                target = pipe_dst / "engine" / rel_json
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(jf, target)
 
     (out_dir / "render_entry.py").write_text(_render_entry_script(pipeline), encoding="utf-8")
 
