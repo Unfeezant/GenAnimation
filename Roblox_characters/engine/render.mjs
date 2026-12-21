@@ -27,6 +27,27 @@ import { pictureSourceKey, savePictureReceipt, loadPictureReceipt, remuxVerified
 const FF = await ffmpegPath().catch(() => 'ffmpeg')   // the computer's ffmpeg, else the bundled copy (node setup.mjs)
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url))
+const MONITOR_STATUS_FILE = path.resolve(ROOT, '..', '..', 'shared', 'monitor', 'active_job.json')
+const MONITOR_T0 = Date.now() / 1000
+function reportMonitor(state, tool, task, percent, activeNodes, doneNodes, detail = '') {
+  try {
+    const dir = path.dirname(MONITOR_STATUS_FILE)
+    if (!fs.existsSync(dir)) return
+    const elapsed = Math.max(0, Date.now() / 1000 - MONITOR_T0)
+    const eta = state === 'running' && percent > 2 ? Math.max(0, elapsed * (100 - percent) / percent) : (state === 'done' ? 0 : null)
+    const payload = JSON.stringify({
+      flow: 'roblox', state, tool, task, detail,
+      percent: Math.round(percent * 10) / 10,
+      elapsed_sec: Math.round(elapsed * 10) / 10,
+      eta_sec: eta == null ? null : Math.round(eta * 10) / 10,
+      started_at: MONITOR_T0,
+      active_nodes: activeNodes, done_nodes: doneNodes, updated_at: Date.now() / 1000,
+    }, null, 2)
+    const tmp = MONITOR_STATUS_FILE + '.tmp'
+    fs.writeFileSync(tmp, payload, 'utf8')
+    fs.renameSync(tmp, MONITOR_STATUS_FILE)
+  } catch {}
+}
 const CACHE_CODE = ['render.mjs', 'render-cache.mjs', 'index.html'].map((f) => path.join(ROOT, f))
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.mp3': 'audio/mpeg', '.wav': 'audio/wav', '.png': 'image/png', '.jpg': 'image/jpeg', '.css': 'text/css', '.glb': 'model/gltf-binary' }
 const pictureResources = new Map()
@@ -545,7 +566,7 @@ if (cmd === 'preview') {
           if (globalThis.__est && !globalThis.__est.printed && drawn >= Math.min(N - kept, FPS * 3)) { globalThis.__est.printed = true   /* the real pace (drawing, saving, checking each frame), measured on the first 3 s */
             const per = Math.max(10, (Date.now() - t0 - globalThis.__est.firstCost) / drawn), left = (per * (N - kept - drawn) + globalThis.__est.firstCost * Math.max(0, globalThis.__est.changes - 1) * 0.7) / 60000 + 0.4
             console.log(`\nESTIMATE: ${left < 1.5 ? 'about a minute' : left < 90 ? `about ${Math.round(left)} minutes` : `about ${(left / 60).toFixed(1)} hours`} from now to finish (measured on the first ${Math.round(drawn / FPS)} s drawn: ${(1000 / per).toFixed(1)} frames a second).`) }
-          if (n % FPS === 0) { const now = Date.now(), recent = lastTick ? (now - lastTick) / FPS : 0; lastTick = now; globalThis.__pace = globalThis.__pace ? globalThis.__pace * 0.8 + recent * 0.2 : recent || (now - t0) / drawn; const left = (0.5 * (now - t0) / drawn + 0.5 * globalThis.__pace) * (N - kept - drawn) * 1.1 / 60000;   /* a smoothed pace (the first second of a new scene is slow: building it), so the countdown goes down steadily */ process.stdout.write(`\rrendering ${Math.round((n / N) * 100)}%  (${(n / FPS).toFixed(0)}s of ${DUR.toFixed(0)}s${drawn > FPS * 2 ? `, about ${left < 1 ? 'under a minute' : Math.round(left) + ' min'} left` : ''})   `) }
+          if (n % FPS === 0) { const now = Date.now(), recent = lastTick ? (now - lastTick) / FPS : 0; lastTick = now; globalThis.__pace = globalThis.__pace ? globalThis.__pace * 0.8 + recent * 0.2 : recent || (now - t0) / drawn; const left = (0.5 * (now - t0) / drawn + 0.5 * globalThis.__pace) * (N - kept - drawn) * 1.1 / 60000; const renderPct = Math.round((n / N) * 100); reportMonitor('running', '3D Scene Engine', `Capturing 3D frames (${renderPct}%)`, 52 + renderPct * 0.38, ['rb_eng', 'node'], ['runps1', 'resolve', 'rb_voice', 'venv'], `${(n / FPS).toFixed(0)}s / ${DUR.toFixed(0)}s`); process.stdout.write(`\rrendering ${renderPct}%  (${(n / FPS).toFixed(0)}s of ${DUR.toFixed(0)}s${drawn > FPS * 2 ? `, about ${left < 1 ? 'under a minute' : Math.round(left) + ' min'} left` : ''})   `) }
         }
         ff.stdin.end(); const [c] = await once(ff, 'close'); code = c
         if (c === 0 && !clips.length) { fs.renameSync(seg + '.tmp.mp4', seg); fs.writeFileSync(evf, JSON.stringify(evs)); recordPieceResources(seg) } else fs.rmSync(seg + '.tmp.mp4', { force: true })
@@ -583,6 +604,7 @@ if (cmd === 'preview') {
       }
       const mux = audio ? ['-i', pictureFile, '-i', audio, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '192k', '-shortest'] : ['-i', pictureFile, '-c', 'copy']
       timing.stage('audio mux')
+      reportMonitor('running', 'Media Encoder', 'Muxing score, SFX & captions', 94, ['ffmpeg', 'out_rb'], ['runps1', 'resolve', 'rb_voice', 'venv', 'rb_eng', 'node'], 'H.264 / AAC')
       const m = spawnSync(FF, ['-v', 'error', '-y', ...mux, '-movflags', '+faststart', partFile])
       fs.rmSync(pictureFile, { force: true })
       // the flicker check, on the finished picture: a frame that differs sharply from the frames on both sides of it while
@@ -600,7 +622,7 @@ if (cmd === 'preview') {
            const resources = { ...Object.fromEntries(reusedPictureResources), ...Object.fromEntries(pictureResources) }
            savePictureReceipt(ROOT, { file: outFile, story, duration: until, fps: FPS, size: SIZE, events, ffmpeg: FF, sourceKey: pictureSourceAtStart, resources })
          } catch (error) { console.log(`audio-only reuse unavailable: ${error.message}`) }
-         if (until >= DUR - 0.01) addHistory(story, built, usedModels, ROOT); console.log(`\rDone: ${path.relative(ROOT, outFile)} (${until.toFixed(1)}s)            \nThe video is here: ${outFile}`) } else console.log('\nmuxing failed: ' + (m.stderr?.toString().slice(-300) ?? ''))
+         if (until >= DUR - 0.01) addHistory(story, built, usedModels, ROOT); reportMonitor('done', '3D Short Video', `Completed ${path.basename(outFile)} (${until.toFixed(1)}s)`, 100, [], ['runps1', 'resolve', 'rb_voice', 'venv', 'rb_eng', 'node', 'ffmpeg', 'out_rb'], 'DONE'); console.log(`\rDone: ${path.relative(ROOT, outFile)} (${until.toFixed(1)}s)            \nThe video is here: ${outFile}`) } else console.log('\nmuxing failed: ' + (m.stderr?.toString().slice(-300) ?? ''))
     }
     else console.log(`\nffmpeg failed (${code})`)
   }

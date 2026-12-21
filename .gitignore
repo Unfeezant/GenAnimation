@@ -31,6 +31,7 @@ __pycache__/
 out/
 stills/
 _runtime/
+shared/monitor/active_job.json
 server/jobs/
 server/keys.json
 

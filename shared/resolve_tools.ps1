@@ -69,3 +69,56 @@ function Set-SharedPythonPath {
   if ($env:PYTHONPATH) { $parts += $env:PYTHONPATH }
   $env:PYTHONPATH = ($parts | Select-Object -Unique) -join ';'
 }
+
+function Start-SharedMonitor {
+  param(
+    [int]$Port = 8787,
+    [string]$PythonExe = '',
+    [switch]$NoOpen
+  )
+  $serverScript = Join-Path $script:SharedDir 'monitor\server.py'
+  if (-not (Test-Path $serverScript)) { return }
+  $listening = $false
+  try {
+    $client = New-Object System.Net.Sockets.TcpClient
+    $ar = $client.BeginConnect('127.0.0.1', $Port, $null, $null)
+    if ($ar.AsyncWaitHandle.WaitOne(200, $false)) {
+      $client.EndConnect($ar)
+      $listening = $true
+    }
+    $client.Close()
+  } catch { $listening = $false }
+
+  if (-not $listening) {
+    $py = if ($PythonExe) { $PythonExe } else { Resolve-SharedPython }
+    $argList = @($serverScript, '--port', "$Port")
+    if (-not $NoOpen) { $argList += '--open' }
+    Start-Process -FilePath $py -ArgumentList $argList -WindowStyle Hidden | Out-Null
+    Start-Sleep -Milliseconds 350
+  } elseif (-not $NoOpen) {
+    try { Start-Process "http://127.0.0.1:$Port" | Out-Null } catch {}
+  }
+}
+
+function Set-MonitorStatus {
+  param(
+    [string]$Flow = 'all',
+    [string]$State = 'running',
+    [string]$Tool = '',
+    [string]$Task = '',
+    [double]$Percent = 0,
+    [string]$Active = '',
+    [string]$Done = '',
+    [string]$Detail = '',
+    [string]$PythonExe = '',
+    [switch]$Reset
+  )
+  $statusScript = Join-Path $script:SharedDir 'monitor\status.py'
+  if (-not (Test-Path $statusScript)) { return }
+  try {
+    $py = if ($PythonExe) { $PythonExe } else { Resolve-SharedPython }
+    $argsList = @($statusScript, '--flow', $Flow, '--state', $State, '--tool', $Tool, '--task', $Task, '--percent', "$Percent", '--active', $Active, '--done', $Done, '--detail', $Detail)
+    if ($Reset) { $argsList += '--reset' }
+    & $py @argsList 2>$null | Out-Null
+  } catch {}
+}

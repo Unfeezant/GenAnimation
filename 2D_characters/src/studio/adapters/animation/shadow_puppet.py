@@ -1912,6 +1912,23 @@ def render_shadow_puppet_demo(
     total_scenes = max(1, len(active_scenes))
     import os
     env_backend = os.getenv("STUDIO_TTS_BACKEND", "").strip().lower()
+    _crt_fn = None
+    try:
+        import sys as _sys
+        _mon_dir = Path(__file__).resolve().parents[5] / "shared" / "monitor"
+        if _mon_dir.is_dir() and str(_mon_dir) not in _sys.path:
+            _sys.path.insert(0, str(_mon_dir))
+        from status import set_status as _crt_fn
+    except Exception:
+        _crt_fn = None
+
+    def _crt(**kw: object) -> None:
+        if _crt_fn is not None:
+            try:
+                _crt_fn(flow="p2d", started_at=started_at, **kw)
+            except Exception:
+                pass
+
     for idx_sc, sc in enumerate(active_scenes, start=1):
         backend = env_backend or (sc.tts_backend or "edge_hindi").strip().lower()
         if progress_path:
@@ -1922,6 +1939,15 @@ def render_shadow_puppet_demo(
                 progress=0.15 * ((idx_sc - 1) / total_scenes),
                 started_at=started_at,
             )
+        _crt(
+            state="running",
+            tool="Free Neural Voice",
+            task=f"Synthesizing scene {idx_sc}/{total_scenes}: {sc.speaker} [{sc.emotion}]",
+            percent=8.0 + 18.0 * ((idx_sc - 1) / total_scenes),
+            active_nodes=["edgetts", "venv"],
+            done_nodes=["runps1", "resolve"],
+            detail=f"VOICE {idx_sc}/{total_scenes}",
+        )
         if backend == "indic_parler":
             raw_aud = tmp_dir / f"{sc.scene_id}_raw.wav"
             dur, word_timings = synthesize_hindi_parler(
@@ -1948,6 +1974,15 @@ def render_shadow_puppet_demo(
     total_dur = cursor
 
     # 2. Mix spoken Hindi tracks + warm tanpura ambient bed + procedural SFX to a normalized WAV
+    _crt(
+        state="running",
+        tool="Voice & SFX Prep",
+        task="Mixing tanpura ambient bed & temple SFX",
+        percent=29.0,
+        active_nodes=["p2d_shim", "audioio", "core"],
+        done_nodes=["runps1", "resolve", "edgetts", "venv"],
+        detail="48 kHz MIX",
+    )
     bgm_wav = _build_ambient_tanpura_wav(tmp_dir / "tanpura.wav", total_dur + 0.5)
     sfx_bell = write_temple_bell_wav(tmp_dir / "sfx_bell.wav")
     sfx_ring = write_ring_clink_wav(tmp_dir / "sfx_ring.wav")
@@ -2742,18 +2777,29 @@ def render_shadow_puppet_demo(
                 frame.alpha_composite(black)
 
             proc.stdin.write(frame.convert("RGB").tobytes())
-            if progress_path and (f_idx % 15 == 0 or f_idx == total_frames - 1):
-                update_job_progress(
-                    progress_path,
-                    tool="Shadow-Puppet + FFmpeg",
-                    task=f"Rendering {output_mp4.name} ({sc.scene_id})",
-                    progress=0.18 + 0.80 * ((f_idx + 1) / max(1, total_frames)),
-                    started_at=started_at,
-                    detail=f"Frame {f_idx + 1}/{total_frames}",
+            if f_idx % 15 == 0 or f_idx == total_frames - 1:
+                if progress_path:
+                    update_job_progress(
+                        progress_path,
+                        tool="Shadow-Puppet + FFmpeg",
+                        task=f"Rendering {output_mp4.name} ({sc.scene_id})",
+                        progress=0.18 + 0.80 * ((f_idx + 1) / max(1, total_frames)),
+                        started_at=started_at,
+                        detail=f"Frame {f_idx + 1}/{total_frames}",
+                    )
+                _crt(
+                    state="running",
+                    tool="Puppet Animator",
+                    task=f"Drawing {sc.scene_id} ({f_idx + 1}/{total_frames})",
+                    percent=32.0 + 66.0 * ((f_idx + 1) / max(1, total_frames)),
+                    active_nodes=["p2d_ren", "ffmpeg"],
+                    done_nodes=["runps1", "resolve", "edgetts", "venv", "core", "audioio", "p2d_shim"],
+                    detail=f"FRAME {f_idx + 1}/{total_frames}",
                 )
     except Exception as exc:
         if progress_path:
             update_job_progress(progress_path, tool="Shadow-Puppet + FFmpeg", task=f"Failed: {exc}", progress=0.0, started_at=started_at, state="error")
+        _crt(state="error", tool="Puppet Animator", task=f"Failed: {exc}", percent=0.0, active_nodes=["p2d_ren"], done_nodes=["runps1", "resolve"])
         raise
     finally:
         proc.stdin.close()
@@ -2762,6 +2808,7 @@ def render_shadow_puppet_demo(
         if rc != 0:
             if progress_path:
                 update_job_progress(progress_path, tool="Shadow-Puppet + FFmpeg", task="FFmpeg encode failed", progress=0.0, started_at=started_at, state="error")
+            _crt(state="error", tool="Media Encoder", task="FFmpeg encode failed", percent=0.0, active_nodes=["ffmpeg"], done_nodes=["runps1", "resolve"])
             raise RuntimeError(f"FFmpeg shadow puppet encode failed: {stderr[-400:]}")
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
@@ -2774,4 +2821,13 @@ def render_shadow_puppet_demo(
             started_at=started_at,
             state="done",
         )
+    _crt(
+        state="done",
+        tool="Mythology Video",
+        task=f"Completed {output_mp4.name}",
+        percent=100.0,
+        active_nodes=[],
+        done_nodes=["runps1", "resolve", "edgetts", "venv", "core", "audioio", "p2d_shim", "p2d_ren", "ffmpeg", "out_2d"],
+        detail="DONE",
+    )
     return output_mp4

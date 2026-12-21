@@ -69,12 +69,26 @@ def get_wav_dur(p: Path) -> float:
         return w.getnframes() / float(w.getframerate())
 
 
+def _report_crt(state: str, tool: str, task: str, percent: float, active_nodes: list[str], done_nodes: list[str], detail: str = "", started_at: float | None = None) -> None:
+    try:
+        import sys as _sys
+        mon_dir = ROOT.parent / "shared" / "monitor"
+        if mon_dir.is_dir() and str(mon_dir) not in _sys.path:
+            _sys.path.insert(0, str(mon_dir))
+        from status import set_status
+        set_status(flow="roblox", state=state, tool=tool, task=task, percent=percent, active_nodes=active_nodes, done_nodes=done_nodes, detail=detail, started_at=started_at)
+    except Exception:
+        pass
+
+
 def main():
     t0 = time.time()
     story = json.loads(STORY_PATH.read_text(encoding="utf-8-sig"))
     beats = story.get("beats", [])
     if not beats:
         raise RuntimeError("No beats found in story.json")
+
+    _report_crt("running", "Voice & Lip-Sync", f"Loading Chatterbox TTS ({len(beats)} beats)", 8.0, ["rb_voice", "venv"], ["runps1", "resolve"], "LOADING MODEL", t0)
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(f"Loading Chatterbox TTS on {device.upper()} for engine/story.json ({len(beats)} beats)...")
@@ -121,6 +135,7 @@ def main():
         end = round(cursor + dur, 3)
         line_wavs.append((i, fx_wav, start, end, text))
         print(f"  [{i+1:02d}/{len(beats)}] {start:5.2f}s -> {end:5.2f}s ({dur:.2f}s)  {text[:52]}", flush=True)
+        _report_crt("running", "Voice & Lip-Sync", f"Synthesized beat {i+1}/{len(beats)}", 10.0 + 18.0 * ((i + 1) / len(beats)), ["rb_voice", "venv"], ["runps1", "resolve"], f"BEAT {i+1}/{len(beats)}", t0)
         cursor = end + float(beat.get("pause", PAUSE_SEC))
 
     total_sec = round(cursor + 0.12, 3)
@@ -147,6 +162,7 @@ def main():
 
     # Word-level alignment with local faster-whisper
     print("Running local faster-whisper word alignment...")
+    _report_crt("running", "Voice & Lip-Sync", "Aligning word timestamps (faster-whisper)", 30.0, ["rb_voice", "venv"], ["runps1", "resolve"], "ALIGNMENT", t0)
     wmodel = WhisperModel("small.en", device="cpu", compute_type="int8")
 
     for i, p, st, en, text in line_wavs:
@@ -238,7 +254,7 @@ def main():
         else:
             frames.append([round(min(1.0, amp * 1.15), 2), round(amp * 0.32, 2), round(amp * 0.25, 2)])
     (VOICE_DIR / "mouth.json").write_text(json.dumps({"fps": FPS, "frames": frames}), encoding="utf-8")
-
+    _report_crt("running", "Voice & Lip-Sync", f"Voiceover ready ({total_sec:.1f}s)", 34.0, ["rb_voice", "venv"], ["runps1", "resolve"], "VOICE READY", t0)
     print(f"\nDONE Chatterbox Voice! total={total_sec:.2f}s ({n_frames} frames), elapsed={time.time()-t0:.1f}s")
 
 

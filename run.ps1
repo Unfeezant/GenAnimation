@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Single unified runner for all GenAnimation pipelines (2.5D stickman, 2D mythology, Roblox 3D).
 
@@ -139,11 +139,23 @@ switch ($Pipeline.ToLowerInvariant()) {
       'check'     { Invoke-StickmanCheck }
       'audio'     { Invoke-StickmanAudio }
       'typecheck' { Invoke-StickmanTypecheck }
-      'render'    { Invoke-StickmanRender }
-      'studio'    { Invoke-StickmanStudio }
+      'render'    {
+        Start-SharedMonitor -PythonExe $PyExe
+        Set-MonitorStatus -Flow 'p25d' -State 'running' -Tool 'Pipeline Launcher' -Task 'Starting 2.5D Stickman render' -Percent 5 -Active 'runps1,resolve' -Reset -PythonExe $PyExe
+        Invoke-StickmanRender
+      }
+      'studio'    {
+        Start-SharedMonitor -PythonExe $PyExe
+        Set-MonitorStatus -Flow 'p25d' -State 'running' -Tool 'Vector Animator' -Task 'Opening Remotion Studio preview' -Percent 50 -Active 'p25_rem,node' -Done 'runps1,resolve' -Reset -PythonExe $PyExe
+        Invoke-StickmanStudio
+      }
       'all' {
+        Start-SharedMonitor -PythonExe $PyExe
+        Set-MonitorStatus -Flow 'p25d' -State 'running' -Tool 'Pipeline Launcher' -Task 'Starting 2.5D Stickman flow' -Percent 5 -Active 'runps1,resolve' -Reset -PythonExe $PyExe
         Invoke-StickmanCheck
+        Set-MonitorStatus -Flow 'p25d' -State 'running' -Tool 'Core Utilities' -Task 'Environment check passed' -Percent 15 -Active 'core,venv' -Done 'runps1,resolve' -PythonExe $PyExe
         Invoke-StickmanTypecheck
+        Set-MonitorStatus -Flow 'p25d' -State 'running' -Tool 'Audio & SFX Prep' -Task 'TypeScript check passed — preparing render' -Percent 25 -Active 'p25_shim,audioio' -Done 'runps1,resolve,core,venv' -PythonExe $PyExe
         Invoke-StickmanRender
       }
     }
@@ -229,9 +241,14 @@ print(f'GPU TTS OK (torch {torch.__version__}, cuda={torch.cuda.is_available()})
       }
 
       $voiceLabel = if ($envBackend) { $envBackend } else { 'episode default' }
+      Start-SharedMonitor -PythonExe $PyExe
+      Set-MonitorStatus -Flow 'p2d' -State 'running' -Tool 'Pipeline Launcher' -Task "Starting 2D Mythology render ($ep)" -Percent 5 -Active 'runps1,resolve' -Reset -PythonExe $PyExe
       Write-Host "[3/4] Rendering $ep (voice=$voiceLabel) ..." -ForegroundColor Green
       & $PyExe -m studio render-style $ep
-      if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      if ($LASTEXITCODE -ne 0) {
+        Set-MonitorStatus -Flow 'p2d' -State 'error' -Tool 'Puppet Animator' -Task "Render failed (exit $LASTEXITCODE)" -Percent 0 -Active 'p2d_ren' -PythonExe $PyExe
+        exit $LASTEXITCODE
+      }
 
       $epId = $epData.episode_id
       $outMp4 = Join-Path $PipelineRoot "projects\$epId\output\$epId.mp4"
@@ -262,43 +279,56 @@ print(f'GPU TTS OK (torch {torch.__version__}, cuda={torch.cuda.is_available()})
     try {
       switch ($Step) {
         'voice' {
+          Start-SharedMonitor -PythonExe $PyExe
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool 'Pipeline Launcher' -Task 'Starting Roblox voiceover synthesis' -Percent 5 -Active 'runps1,resolve' -Reset -PythonExe $PyExe
           & $PyExe 'chatterbox_voice.py'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         'mouth' {
           Require-NodeModules
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool 'Voice & Lip-Sync' -Task 'Building 30 fps lip-sync envelope' -Percent 35 -Active 'rb_voice,node' -Done 'runps1,resolve' -PythonExe $PyExe
           node mouth.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         'plan' {
           Require-NodeModules
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool '3D Scene Engine' -Task 'Planning shots & validating inline gestures' -Percent 42 -Active 'rb_eng,node' -Done 'runps1,resolve,rb_voice,venv' -PythonExe $PyExe
           node plan-scene.mjs story --force
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         'world' {
           Require-NodeModules
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool '3D Scene Engine' -Task 'Inspecting 3D room layouts & anchors' -Percent 48 -Active 'rb_eng,node' -Done 'runps1,resolve,rb_voice,venv' -PythonExe $PyExe
           node render.mjs world
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         'prep' {
+          Start-SharedMonitor -PythonExe $PyExe
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool 'Pipeline Launcher' -Task 'Starting Roblox 3D prep pipeline' -Percent 5 -Active 'runps1,resolve' -Reset -PythonExe $PyExe
           & $PyExe 'chatterbox_voice.py'
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Require-NodeModules
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool 'Voice & Lip-Sync' -Task 'Building lip-sync envelope' -Percent 34 -Active 'rb_voice,node' -Done 'runps1,resolve,venv' -PythonExe $PyExe
           node mouth.mjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool '3D Scene Engine' -Task 'Planning scenes & inline gestures' -Percent 40 -Active 'rb_eng,node' -Done 'runps1,resolve,venv,rb_voice' -PythonExe $PyExe
           node plan-scene.mjs story --force
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node render.mjs world
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         'stills' {
+          Start-SharedMonitor -PythonExe $PyExe
           Require-NodeModules
           $tsCsv = ($Timestamps -split '[\s,]+' | Where-Object { $_ -ne '' }) -join ','
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool '3D Scene Engine' -Task "Rendering QC stills ($tsCsv)" -Percent 52 -Active 'rb_eng,node' -Done 'runps1,resolve,rb_voice,venv' -Reset -PythonExe $PyExe
           node render.mjs stills $tsCsv --fresh
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
         'video' {
+          Start-SharedMonitor -PythonExe $PyExe
           Require-NodeModules
+          Set-MonitorStatus -Flow 'roblox' -State 'running' -Tool '3D Scene Engine' -Task "Rendering Roblox 3D MP4 ($outPath)" -Percent 50 -Active 'rb_eng,node' -Done 'runps1,resolve,rb_voice,venv' -Reset -PythonExe $PyExe
           node render.mjs video --out $outPath
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         }
