@@ -4,12 +4,12 @@
 
 We integrated both requested GitHub repos without mixing incompatible runtimes:
 
-| Component | Source Repo | Role in This Workspace | Status |
-|---|---|---|---|
-| **Active 3D Engine & Renderer** | [`khushhhh-ux/roblox-shorts-engine`](https://github.com/khushhhh-ux/roblox-shorts-engine) | **All scene building, characters (102 Roblox outfits, 54 pixel faces), 29 built-in rooms/towns, PBR textures + normal maps, lip-sync, captions, music/SFX mix, stills QC & MP4 rendering** — lives in [`engine/`](../engine) | **ACTIVE (Primary)** |
-| **Directing & Craft Knowledge** | [`29Sandesh/roblox-in-this-town`](https://github.com/29Sandesh/roblox-in-this-town) | Viral pacing, story rules, framing, camera math, lighting & troubleshooting reference rules — lives in [`.agents/skills/roblox-in-this-town/`](../.agents/skills/roblox-in-this-town) *(no Roblox Studio MCP required unless Roblox Studio is opened & connected)* | **REFERENCE ONLY** |
-| **Script & Logic Audit** | Local skill | Plot-hole check, plant→payoff lock, physical verbs — [`.agents/skills/story-doctor/`](../.agents/skills/story-doctor) | **ACTIVE (Pre-production)** |
-| **Legacy Remotion Studio** | Prior setup (Ep 01–11) | Preserves all already-rendered videos (`remotion/out/*.mp4`). Do **not** mix Remotion code into new `engine/` builds. | **ARCHIVED / KEEP INTACT** |
+| Component | Role in This Workspace | Status |
+|---|---|---|
+| **Active 3D Engine & Renderer** | **All scene building, characters (102 Roblox outfits, 54 pixel faces), 29 built-in rooms/towns, PBR textures + normal maps, lip-sync, captions, music/SFX mix, stills QC & MP4 rendering** — lives in [`engine/`](../engine) | **ACTIVE (Primary)** |
+| **Directing & Craft Knowledge** | Viral pacing, story rules, framing, camera math, lighting & troubleshooting reference rules — lives in [`.agents/skills/roblox-in-this-town/`](../.agents/skills/roblox-in-this-town) *(no Roblox Studio MCP required unless Roblox Studio is opened & connected)* | **REFERENCE ONLY** |
+| **Script & Logic Audit** | Plot-hole check, plant→payoff lock, physical verbs — [`.agents/skills/story-doctor/`](../.agents/skills/story-doctor) | **ACTIVE (Pre-production)** |
+| **Legacy Remotion Studio** | Preserves all already-rendered videos (`remotion/out/*.mp4`). Do **not** mix Remotion code into new `engine/` builds. | **ARCHIVED / KEEP INTACT** |
 
 ---
 
