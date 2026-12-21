@@ -6,18 +6,18 @@
   <title>GENANIMATION // RETRO PIPELINE CRT</title>
   <style>
     :root {
-      --bg: #080f0b;
-      --content: #0c1711;
-      --card: #101f17;
-      --border: #264a36;
-      --fg: #d9ffe5;
-      --muted: #7aa88c;
-      --code: #ffe88c;
-      --primary: #39ff88;
-      --primary-fg: #05150b;
-      --success: #39ff88;
-      --warning: #ffcb47;
-      --error: #ff5d6c;
+      --bg: #0b0b0d;
+      --content: #121216;
+      --card: #18181d;
+      --border: #2e2e38;
+      --fg: #f2f2f5;
+      --muted: #9898a6;
+      --code: #d8dee9;
+      --primary: #e4e4ec;
+      --primary-fg: #0b0b0d;
+      --success: #34d399;
+      --warning: #fbbf24;
+      --error: #f87171;
       --chart-1: #ff9f43; /* 2.5D Stickman */
       --chart-2: #38e8d6; /* 2D Mythology */
       --chart-3: #c77dff; /* Roblox 3D */
@@ -134,7 +134,7 @@
     .seg {
       height: 18px;
       flex: 1;
-      border: 1px solid #1a3325;
+      border: 1px solid #262630;
       background: var(--content);
       transition: background 180ms ease, border-color 180ms ease;
     }
@@ -153,7 +153,7 @@
       .cli-grid { grid-template-columns: 1fr; }
     }
     .log-list { list-style: none; margin: 8px 0 0; padding: 0; font-size: 12px; color: var(--muted); max-height: 112px; overflow-y: auto; }
-    .log-list li { padding: 2px 0; border-bottom: 1px dashed rgba(38, 74, 54, 0.45); }
+    .log-list li { padding: 2px 0; border-bottom: 1px dashed rgba(46, 46, 56, 0.7); }
     .cli-code { display: block; margin-top: 6px; padding: 8px; background: var(--content); border: 1px solid var(--border); color: var(--code); font-size: 12px; overflow-x: auto; }
 
     @keyframes flowDash { to { stroke-dashoffset: -28; } }
@@ -244,27 +244,27 @@
             <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#4dabf7" />
           </marker>
           <pattern id="retroGrid" width="24" height="24" patternUnits="userSpaceOnUse">
-            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#264a36" stroke-width="0.6" opacity="0.45" />
+            <path d="M 24 0 L 0 0 0 24" fill="none" stroke="#2e2e38" stroke-width="0.6" opacity="0.4" />
           </pattern>
         </defs>
 
         <rect x="0" y="0" width="1280" height="650" fill="url(#retroGrid)" />
 
         <g id="lanes">
-          <rect x="14" y="18" width="166" height="614" rx="2" fill="#0c1711" stroke="#264a36" stroke-dasharray="6 4" opacity="0.82" />
-          <text x="97" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#7aa88c">[01] ENTRY</text>
+          <rect x="14" y="18" width="166" height="614" rx="2" fill="#121216" stroke="#2e2e38" stroke-dasharray="6 4" opacity="0.88" />
+          <text x="97" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#9898a6">[01] ENTRY</text>
 
-          <rect x="206" y="18" width="234" height="614" rx="2" fill="#0c1711" stroke="#264a36" stroke-dasharray="6 4" opacity="0.82" />
-          <text x="323" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#7aa88c">[02] SHARED SERVICES</text>
+          <rect x="206" y="18" width="234" height="614" rx="2" fill="#121216" stroke="#2e2e38" stroke-dasharray="6 4" opacity="0.88" />
+          <text x="323" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#9898a6">[02] SHARED SERVICES</text>
 
-          <rect x="466" y="18" width="194" height="614" rx="2" fill="#0c1711" stroke="#264a36" stroke-dasharray="6 4" opacity="0.82" />
-          <text x="563" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#7aa88c">[03] RUNTIMES</text>
+          <rect x="466" y="18" width="194" height="614" rx="2" fill="#121216" stroke="#2e2e38" stroke-dasharray="6 4" opacity="0.88" />
+          <text x="563" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#9898a6">[03] RUNTIMES</text>
 
-          <rect x="686" y="18" width="380" height="614" rx="2" fill="#0c1711" stroke="#264a36" stroke-dasharray="6 4" opacity="0.82" />
-          <text x="876" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#7aa88c">[04] VIDEO GENERATORS</text>
+          <rect x="686" y="18" width="380" height="614" rx="2" fill="#121216" stroke="#2e2e38" stroke-dasharray="6 4" opacity="0.88" />
+          <text x="876" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#9898a6">[04] VIDEO GENERATORS</text>
 
-          <rect x="1092" y="18" width="174" height="614" rx="2" fill="#0c1711" stroke="#264a36" stroke-dasharray="6 4" opacity="0.82" />
-          <text x="1179" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#7aa88c">[05] FINAL OUTPUT</text>
+          <rect x="1092" y="18" width="174" height="614" rx="2" fill="#121216" stroke="#2e2e38" stroke-dasharray="6 4" opacity="0.88" />
+          <text x="1179" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="#9898a6">[05] FINAL OUTPUT</text>
         </g>
 
         <g id="styleBands" opacity="0.12">
@@ -505,29 +505,29 @@
 
     const nodeEls = nodes.map(n => {
       const g = el('g', { class: 'node-group', transform: `translate(${n.x}, ${n.y})`, 'data-node-id': n.id });
-      const rect = el('rect', { class: 'node-box', width: n.w, height: n.h, rx: '2', fill: '#101f17', stroke: FLOW_COLORS[n.group], 'stroke-width': '2' });
+      const rect = el('rect', { class: 'node-box', width: n.w, height: n.h, rx: '2', fill: '#18181d', stroke: FLOW_COLORS[n.group], 'stroke-width': '2' });
       const strip = el('rect', { x: 0, y: 0, width: n.w, height: 6, fill: FLOW_COLORS[n.group] });
 
-      const title = el('text', { x: n.w / 2, y: Math.round(n.h * 0.40), 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '700', fill: '#d9ffe5' });
+      const title = el('text', { x: n.w / 2, y: Math.round(n.h * 0.40), 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '700', fill: '#f2f2f5' });
       title.textContent = n.title;
 
-      const sub = el('text', { x: n.w / 2, y: Math.round(n.h * 0.61), 'text-anchor': 'middle', 'font-size': '11.5', fill: '#7aa88c' });
+      const sub = el('text', { x: n.w / 2, y: Math.round(n.h * 0.61), 'text-anchor': 'middle', 'font-size': '11.5', fill: '#9898a6' });
       sub.textContent = n.subtitle;
 
-      const tagBg = el('rect', { x: 8, y: n.h - 27, width: n.w - 16, height: 20, rx: '1', fill: '#0c1711', stroke: '#264a36', 'stroke-width': '1' });
-      const tag = el('text', { x: n.w / 2, y: n.h - 13, 'text-anchor': 'middle', 'font-size': '11.5', fill: '#ffe88c' });
+      const tagBg = el('rect', { x: 8, y: n.h - 27, width: n.w - 16, height: 20, rx: '1', fill: '#121216', stroke: '#2e2e38', 'stroke-width': '1' });
+      const tag = el('text', { x: n.w / 2, y: n.h - 13, 'text-anchor': 'middle', 'font-size': '11.5', fill: '#d8dee9' });
       tag.textContent = n.tag;
 
       const activePill = el('g', { class: 'active-pill', transform: `translate(${n.w / 2 - 40}, -19)` });
       activePill.append(
-        el('rect', { width: 80, height: 18, rx: '1', fill: '#39ff88', stroke: '#080f0b', 'stroke-width': '1.5' }),
-        Object.assign(el('text', { x: 40, y: 13, 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: '#05150b' }), { textContent: '► LIVE' })
+        el('rect', { width: 80, height: 18, rx: '1', fill: '#34d399', stroke: '#0b0b0d', 'stroke-width': '1.5' }),
+        Object.assign(el('text', { x: 40, y: 13, 'text-anchor': 'middle', 'font-size': '11.5', 'font-weight': '700', fill: '#0b0b0d' }), { textContent: '► LIVE' })
       );
 
       const doneMark = el('g', { class: 'done-mark', transform: `translate(${n.w - 30}, -13)` });
       doneMark.append(
-        el('rect', { width: 26, height: 17, rx: '1', fill: '#4dabf7', stroke: '#080f0b', 'stroke-width': '1.2' }),
-        Object.assign(el('text', { x: 13, y: 12.5, 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#05150b' }), { textContent: 'OK' })
+        el('rect', { width: 26, height: 17, rx: '1', fill: '#4dabf7', stroke: '#0b0b0d', 'stroke-width': '1.2' }),
+        Object.assign(el('text', { x: 13, y: 12.5, 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '700', fill: '#0b0b0d' }), { textContent: 'OK' })
       );
 
       g.append(rect, strip, title, sub, tagBg, tag, activePill, doneMark);
