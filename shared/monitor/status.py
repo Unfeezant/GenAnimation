@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import time
 from pathlib import Path
 from typing import Any
@@ -76,7 +77,8 @@ def set_status(
         now if (reset_timer or prev.get("state") != "running" or prev.get("flow") != flow)
         else float(prev.get("started_at", now))
     )
-    pct = max(0.0, min(100.0, float(percent)))
+    raw_pct = float(percent)
+    pct = max(0.0, min(100.0, raw_pct)) if math.isfinite(raw_pct) else 0.0
     elapsed = max(0.0, now - t0)
     eta: float | None = None
     if state == "running" and pct > 2.0:
