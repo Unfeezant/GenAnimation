@@ -263,6 +263,23 @@ def _build_intermediates(req: CreateJobRequest, job_id: str, job_dir: Path) -> N
     _write_json(intermediates / "manifest.json", manifest)
 
 
+@app.get("/")
+def root() -> dict[str, Any]:
+    return {
+        "service": "GenAnimation Private Job Server",
+        "status": "online",
+        "pipelines": ["2.5d", "2d", "roblox"],
+        "endpoints": {
+            "health": "/health",
+            "docs": "/docs",
+            "create_job": "POST /api/jobs",
+            "get_job": "GET /api/jobs/{job_id}",
+            "download_bundle": "GET /api/jobs/{job_id}/bundle?expires=...&sig=...",
+            "complete_job": "POST /api/jobs/{job_id}/complete",
+        },
+    }
+
+
 @app.get("/health")
 def health() -> dict[str, str]:
     return {"status": "ok"}
