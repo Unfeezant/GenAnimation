@@ -58,7 +58,10 @@ JOBS_DIR = Path(os.getenv("GENANIM_JOBS_DIR", str(BASE_DIR / "jobs")))
 if not JOBS_DIR.is_absolute():
     JOBS_DIR = BASE_DIR / JOBS_DIR
 
-KEYS_FILE = BASE_DIR / "keys.json"
+KEYS_FILE = Path(os.getenv("GENANIM_KEYS_FILE", str(BASE_DIR / "keys.json")))
+if not KEYS_FILE.is_absolute():
+    KEYS_FILE = BASE_DIR / KEYS_FILE
+INITIAL_KEY_COUNT = int(os.getenv("GENANIM_INITIAL_KEY_COUNT", "25"))
 KEY_CLAIM_COOLDOWN_SEC = int(os.getenv("GENANIM_KEY_CLAIM_COOLDOWN_SEC", "86400"))
 
 BUNDLE_TTL_SECONDS = int(os.getenv("GENANIM_BUNDLE_TTL_SECONDS", "900"))
@@ -120,9 +123,29 @@ def _load_key_pool() -> list[dict[str, Any]]:
 
 
 def _save_key_pool(pool: list[dict[str, Any]]) -> None:
+    KEYS_FILE.parent.mkdir(parents=True, exist_ok=True)
     tmp = KEYS_FILE.with_suffix(".tmp")
     tmp.write_text(json.dumps(pool, indent=2), encoding="utf-8")
     tmp.replace(KEYS_FILE)
+
+
+def _ensure_initial_key_pool() -> None:
+    """Seed an initial random user API key pool on fresh deploys (e.g. Render)."""
+    if KEYS_FILE.is_file() or INITIAL_KEY_COUNT <= 0:
+        return
+    now = time.time()
+    pool: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    while len(pool) < INITIAL_KEY_COUNT:
+        candidate = "ga_" + secrets.token_urlsafe(24)
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        pool.append({"key": candidate, "status": "available", "created_at": now})
+    _save_key_pool(pool)
+
+
+_ensure_initial_key_pool()
 
 
 def _client_ip_hash(request: Request) -> str:
