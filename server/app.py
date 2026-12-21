@@ -55,7 +55,13 @@ SIGNING_SECRET = os.getenv("GENANIM_SIGNING_SECRET") or secrets.token_hex(32)
 RAW_API_KEYS = os.getenv("GENANIM_API_KEYS", "")
 VALID_API_KEYS = {k.strip() for k in RAW_API_KEYS.split(",") if k.strip()}
 
-app = FastAPI(title="GenAnimation Private Job Server", version="0.2.0")
+app = FastAPI(
+    title="GenAnimation Private Job Server",
+    version="0.2.0",
+    docs_url=None,
+    redoc_url=None,
+    openapi_url=None,
+)
 
 
 class CreateJobRequest(BaseModel):
@@ -330,26 +336,15 @@ def root() -> HTMLResponse:
             content=UI_FILE.read_text(encoding="utf-8"),
             headers={"Cache-Control": "no-store"},
         )
-    return HTMLResponse(content="<h1>GenAnimation Private Job Server is online</h1><p>Visit <a href='/docs'>/docs</a>.</p>")
+    return HTMLResponse(content="<h1>GenAnimation</h1><p>UI file missing.</p>", status_code=503)
 
 
 @app.get("/api/info")
-def api_info() -> dict[str, Any]:
+def api_info(_key: str = Depends(require_api_key)) -> dict[str, Any]:
     return {
         "service": "GenAnimation Private Job Server",
         "status": "online",
         "pipelines": ["2.5d", "2d", "roblox"],
-        "endpoints": {
-            "ui": "/",
-            "health": "/health",
-            "live": "/api/live",
-            "docs": "/docs",
-            "create_job": "POST /api/jobs",
-            "get_job": "GET /api/jobs/{job_id}",
-            "progress_job": "POST /api/jobs/{job_id}/progress",
-            "download_bundle": "GET /api/jobs/{job_id}/bundle?expires=...&sig=...",
-            "complete_job": "POST /api/jobs/{job_id}/complete",
-        },
     }
 
 
@@ -388,7 +383,7 @@ def live_status() -> dict[str, Any]:
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
+def health(_key: str = Depends(require_api_key)) -> dict[str, str]:
     return {"status": "ok"}
 
 
