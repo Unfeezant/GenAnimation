@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -65,10 +65,22 @@ class CreateJobRequest(BaseModel):
     options: dict[str, Any] = Field(default_factory=dict)
 
 
+UI_FILE = BASE_DIR / "ui.html"
+
+
 class CompleteJobRequest(BaseModel):
     status: Literal["done", "failed"]
     detail: str = Field(default="", max_length=2000)
     output_filename: str = Field(default="", max_length=255)
+
+
+class ProgressJobRequest(BaseModel):
+    stage: str = Field(default="Preparing", max_length=120)
+    tool: str = Field(default="", max_length=120)
+    active_nodes: list[str] = Field(default_factory=list, max_length=12)
+    progress: float = Field(..., ge=0.0, le=100.0)
+    eta_sec: float | None = Field(default=None, ge=0.0)
+    detail: str = Field(default="", max_length=500)
 
 
 def require_api_key(x_api_key: str = Header(default="", alias="X-API-Key")) -> str:
@@ -263,20 +275,115 @@ def _build_intermediates(req: CreateJobRequest, job_id: str, job_dir: Path) -> N
     _write_json(intermediates / "manifest.json", manifest)
 
 
-@app.get("/")
-def root() -> dict[str, Any]:
+def _compute_eta_sec(started_at: float, progress: float, provided: float | None = None) -> float | None:
+    if provided is not None:
+        return round(max(0.0, float(provided)), 1)
+    if progress >= 100.0:
+        return 0.0
+    if progress <= 2.0:
+        return None
+    elapsed = max(0.0, time.time() - started_at)
+    return round(max(0.0, elapsed * (100.0 - progress) / progress), 1)
+
+
+def _pipeline_render_node(pipeline: str) -> str:
+    return {"2.5d": "p25_rem", "2d": "p2d_ren", "roblox": "rb_eng"}.get(pipeline, "p25_rem")
+
+
+def _pipeline_output_node(pipeline: str) -> str:
+    return {"2.5d": "out_25d", "2d": "out_2d", "roblox": "out_rb"}.get(pipeline, "out_25d")
+
+
+def _sanitize_live_job(meta: dict[str, Any]) -> dict[str, Any]:
+    """Return strictly non-sensitive live telemetry (never exposes scripts, titles, or URLs)."""
+    now = time.time()
+    created_at = float(meta.get("created_at", now))
+    updated_at = float(meta.get("updated_at", created_at))
+    status = str(meta.get("status", "idle"))
+    progress = float(meta.get("progress", 0.0))
+    elapsed = round(max(0.0, (updated_at if status in ("done", "failed") else now) - created_at), 1)
+    eta = meta.get("eta_sec")
+    if status in ("ready", "running") and eta is None:
+        eta = _compute_eta_sec(created_at, progress)
+    if status == "done":
+        progress = 100.0
+        eta = 0.0
+    return {
+        "job_ref": str(meta.get("job_id", ""))[:6],
+        "pipeline": str(meta.get("pipeline", "")),
+        "status": status,
+        "stage": str(meta.get("stage", "")),
+        "tool": str(meta.get("tool", "")),
+        "active_nodes": list(meta.get("active_nodes", [])),
+        "progress": round(progress, 1),
+        "elapsed_sec": elapsed,
+        "eta_sec": eta,
+        "detail": str(meta.get("detail", ""))[:200],
+        "updated_at": updated_at,
+    }
+
+
+@app.get("/", response_class=HTMLResponse)
+def root() -> HTMLResponse:
+    if UI_FILE.is_file():
+        return HTMLResponse(
+            content=UI_FILE.read_text(encoding="utf-8"),
+            headers={"Cache-Control": "no-store"},
+        )
+    return HTMLResponse(content="<h1>GenAnimation Private Job Server is online</h1><p>Visit <a href='/docs'>/docs</a>.</p>")
+
+
+@app.get("/api/info")
+def api_info() -> dict[str, Any]:
     return {
         "service": "GenAnimation Private Job Server",
         "status": "online",
         "pipelines": ["2.5d", "2d", "roblox"],
         "endpoints": {
+            "ui": "/",
             "health": "/health",
+            "live": "/api/live",
             "docs": "/docs",
             "create_job": "POST /api/jobs",
             "get_job": "GET /api/jobs/{job_id}",
+            "progress_job": "POST /api/jobs/{job_id}/progress",
             "download_bundle": "GET /api/jobs/{job_id}/bundle?expires=...&sig=...",
             "complete_job": "POST /api/jobs/{job_id}/complete",
         },
+    }
+
+
+@app.get("/api/live")
+def live_status() -> dict[str, Any]:
+    """Sanitized real-time status feed for the dashboard (no scripts, secrets, or bundle URLs)."""
+    now = time.time()
+    all_jobs: list[dict[str, Any]] = []
+    if JOBS_DIR.is_dir():
+        for entry in JOBS_DIR.iterdir():
+            sf = entry / "status.json"
+            if not entry.is_dir() or not sf.is_file():
+                continue
+            try:
+                all_jobs.append(json.loads(sf.read_text(encoding="utf-8")))
+            except (OSError, json.JSONDecodeError):
+                continue
+
+    all_jobs.sort(key=lambda m: float(m.get("updated_at", 0)), reverse=True)
+    active = [
+        _sanitize_live_job(m)
+        for m in all_jobs
+        if m.get("status") in ("ready", "running") and (now - float(m.get("updated_at", 0))) < 3600
+    ]
+    recent = [_sanitize_live_job(m) for m in all_jobs[:6]]
+    return {
+        "status": "online",
+        "server_time": now,
+        "active_count": len(active),
+        "total_jobs": len(all_jobs),
+        "completed_count": sum(1 for m in all_jobs if m.get("status") == "done"),
+        "failed_count": sum(1 for m in all_jobs if m.get("status") == "failed"),
+        "active_job": active[0] if active else None,
+        "recent_jobs": recent,
     }
 
 
@@ -297,18 +404,24 @@ def create_job(
 
     _build_intermediates(req, job_id, job_dir)
 
+    now = time.time()
     meta = {
         "job_id": job_id,
         "pipeline": req.pipeline,
         "title": req.title,
         "status": "ready",
-        "created_at": time.time(),
-        "updated_at": time.time(),
-        "detail": "",
+        "stage": "Job plan ready on server",
+        "tool": "Private Server Planner",
+        "active_nodes": ["runps1", "core", "resolve"],
+        "progress": 10.0,
+        "eta_sec": None,
+        "created_at": now,
+        "updated_at": now,
+        "detail": "Waiting for local GPU runner to download temporary job bundle.",
     }
     _write_json(job_dir / "status.json", meta)
 
-    expires = int(time.time()) + BUNDLE_TTL_SECONDS
+    expires = int(now) + BUNDLE_TTL_SECONDS
     sig = _sign_bundle(job_id, expires)
     base = str(request.base_url).rstrip("/")
 
@@ -318,6 +431,7 @@ def create_job(
         "status": "ready",
         "expires_at": expires,
         "bundle_url": f"{base}/api/jobs/{job_id}/bundle?expires={expires}&sig={sig}",
+        "progress_url": f"{base}/api/jobs/{job_id}/progress",
         "complete_url": f"{base}/api/jobs/{job_id}/complete",
     }
 
@@ -342,11 +456,53 @@ def download_bundle(
                 zf.write(file_path, arcname=arcname)
     mem.seek(0)
 
+    status_file = job_dir / "status.json"
+    if status_file.is_file():
+        try:
+            meta = json.loads(status_file.read_text(encoding="utf-8"))
+            if meta.get("status") == "ready":
+                pipe = str(meta.get("pipeline", ""))
+                meta["status"] = "running"
+                meta["stage"] = "Sending temporary files to user's GPU"
+                meta["tool"] = "Signed Job Transfer"
+                meta["active_nodes"] = ["core", "venv", _pipeline_render_node(pipe)]
+                meta["progress"] = max(float(meta.get("progress", 0.0)), 22.0)
+                meta["updated_at"] = time.time()
+                meta["detail"] = "Single-job bundle downloaded into temporary workspace."
+                _write_json(status_file, meta)
+        except (OSError, json.JSONDecodeError):
+            pass
+
     headers = {
         "Content-Disposition": f'attachment; filename="genanim-{job_id}.zip"',
         "Cache-Control": "no-store",
     }
     return StreamingResponse(mem, media_type="application/zip", headers=headers)
+
+
+@app.post("/api/jobs/{job_id}/progress")
+def report_progress(
+    job_id: str,
+    body: ProgressJobRequest,
+    _key: str = Depends(require_api_key),
+) -> dict[str, Any]:
+    job_dir = _safe_job_dir(job_id)
+    status_file = job_dir / "status.json"
+    if not status_file.is_file():
+        raise HTTPException(status_code=404, detail="Job not found.")
+
+    meta = json.loads(status_file.read_text(encoding="utf-8"))
+    created_at = float(meta.get("created_at", time.time()))
+    meta["status"] = "running"
+    meta["stage"] = body.stage
+    meta["tool"] = body.tool or meta.get("tool", "")
+    meta["active_nodes"] = body.active_nodes or meta.get("active_nodes", [])
+    meta["progress"] = round(body.progress, 1)
+    meta["eta_sec"] = _compute_eta_sec(created_at, body.progress, body.eta_sec)
+    meta["detail"] = body.detail
+    meta["updated_at"] = time.time()
+    _write_json(status_file, meta)
+    return _sanitize_live_job(meta)
 
 
 @app.post("/api/jobs/{job_id}/complete")
@@ -361,9 +517,21 @@ def complete_job(
         raise HTTPException(status_code=404, detail="Job not found.")
 
     meta = json.loads(status_file.read_text(encoding="utf-8"))
+    pipe = str(meta.get("pipeline", ""))
     meta["status"] = body.status
     meta["detail"] = body.detail
     meta["output_filename"] = body.output_filename
+    if body.status == "done":
+        meta["stage"] = "Completed — MP4 saved & temp files deleted"
+        meta["tool"] = "Cleanup Complete"
+        meta["active_nodes"] = [_pipeline_output_node(pipe)]
+        meta["progress"] = 100.0
+        meta["eta_sec"] = 0.0
+    else:
+        meta["stage"] = "Failed — temp files cleaned up"
+        meta["tool"] = "Error Handler"
+        meta["active_nodes"] = []
+        meta["eta_sec"] = None
     meta["updated_at"] = time.time()
     _write_json(status_file, meta)
     return meta

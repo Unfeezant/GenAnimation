@@ -76,7 +76,9 @@ def _render_job(args: argparse.Namespace) -> int:
 
     job_id = args.job_id
     bundle_url = args.bundle_url
+    progress_url = ""
     complete_url = ""
+    active_pipeline = args.pipeline or "2.5d"
 
     if not bundle_url:
         if not server_url or not api_key:
@@ -96,9 +98,38 @@ def _render_job(args: argparse.Namespace) -> int:
             )
             job_id = created["job_id"]
             bundle_url = created["bundle_url"]
+            progress_url = created.get("progress_url", "")
             complete_url = created["complete_url"]
         else:
             raise SystemExit("Provide --bundle-url for an existing --job-id.")
+
+    if not progress_url and server_url and job_id:
+        progress_url = f"{server_url}/api/jobs/{job_id}/progress"
+    if not complete_url and server_url and job_id:
+        complete_url = f"{server_url}/api/jobs/{job_id}/complete"
+
+    pipe_node = {"2.5d": "p25_rem", "2d": "p2d_ren", "roblox": "rb_eng"}.get(active_pipeline, "p25_rem")
+    prep_node = {"2.5d": "p25_shim", "2d": "p2d_shim", "roblox": "rb_voice"}.get(active_pipeline, "p25_shim")
+    out_node = {"2.5d": "out_25d", "2d": "out_2d", "roblox": "out_rb"}.get(active_pipeline, "out_25d")
+
+    def report(stage: str, tool: str, active_nodes: list[str], progress: float, detail: str = "") -> None:
+        if not progress_url or not api_key:
+            return
+        try:
+            _http_json(
+                progress_url,
+                api_key=api_key,
+                method="POST",
+                payload={
+                    "stage": stage,
+                    "tool": tool,
+                    "active_nodes": active_nodes,
+                    "progress": progress,
+                    "detail": detail,
+                },
+            )
+        except (urllib.error.URLError, OSError):
+            pass
 
     temp_root = Path(tempfile.mkdtemp(prefix=f"genanim-job-{job_id or 'local'}-"))
     zip_path = temp_root / "bundle.zip"
@@ -109,15 +140,36 @@ def _render_job(args: argparse.Namespace) -> int:
     detail = ""
 
     try:
-        print(f"[1/4] Downloading signed intermediates into temp workspace...")
+        print("[1/4] Downloading signed intermediates into temp workspace...")
+        report(
+            "Downloading temporary job files",
+            "Tool & Path Finder",
+            ["resolve", "core"],
+            20,
+            "Fetching single-job intermediates into isolated temp folder.",
+        )
         urllib.request.urlretrieve(bundle_url, zip_path)
+        report(
+            "Unpacking & preparing scenes",
+            "Planner & Checks",
+            ["core", "venv", prep_node],
+            35,
+            "Safely extracting job bundle for local GPU rendering.",
+        )
         _safe_extract_zip(zip_path, work_dir)
         zip_path.unlink(missing_ok=True)
 
         temp_out = work_dir / "render_output.mp4"
         if args.render_cmd:
             cmd_str = args.render_cmd.format(work_dir=str(work_dir), output=str(temp_out))
-            print(f"[2/4] Running local GPU render command...")
+            print("[2/4] Running local GPU render command...")
+            report(
+                "Rendering video on user's GPU",
+                "Local Renderer & FFmpeg",
+                ["venv", "node", "ffmpeg", pipe_node],
+                60,
+                "Running selected pipeline renderer and encoding video.",
+            )
             proc = subprocess.run(shlex.split(cmd_str, posix=(os.name != "nt")), check=False)
             if proc.returncode != 0:
                 raise RuntimeError(f"Render command exited with code {proc.returncode}.")
@@ -132,6 +184,13 @@ def _render_job(args: argparse.Namespace) -> int:
 
         final_mp4 = output_dir / f"{job_id or 'video'}.mp4"
         print(f"[3/4] Moving final MP4 to {final_mp4}...")
+        report(
+            "Saving final MP4",
+            "Video & Audio Engine (FFmpeg)",
+            ["ffmpeg", out_node],
+            92,
+            "Moving finished MP4 into output folder.",
+        )
         shutil.move(str(temp_out), str(final_mp4))
         status = "done"
         detail = "Rendered and cleaned up temp intermediates."

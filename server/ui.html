@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GenAnimation — Live Pipeline &amp; Flow Monitor</title>
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --surface: #121722;
+      --surface-2: #171d2b;
+      --border: #252f45;
+      --text: #eef2ff;
+      --muted: #94a3b8;
+      --primary: #6366f1;
+      --primary-text: #ffffff;
+      --c-25d: #f59e0b;
+      --c-2d: #10b981;
+      --c-roblox: #38bdf8;
+      --c-shared: #a78bfa;
+      --c-ok: #22c55e;
+      --c-err: #ef4444;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #eef2f9;
+      --border: #d7dfec;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #4f46e5;
+      --primary-text: #ffffff;
+      --c-25d: #d97706;
+      --c-2d: #059669;
+      --c-roblox: #0284c7;
+      --c-shared: #7c3aed;
+      --c-ok: #16a34a;
+      --c-err: #dc2626;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 0.87rem;
+      color: var(--muted);
+    }
+    .eyebrow {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+      background: var(--c-ok);
+    }
+    .dot.pulse {
+      animation: pulseRing 1.5s infinite;
+    }
+    @keyframes pulseRing {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.55); }
+      70% { box-shadow: 0 0 0 9px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 150ms ease, background 150ms ease, transform 120ms ease;
+    }
+    .btn:hover { border-color: var(--primary); }
+    .btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+    .btn.active-pill {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-text);
+    }
+    .btn.pill { border-radius: 999px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Live Monitor */
+    .monitor-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+    @media (max-width: 860px) {
+      .monitor-grid { grid-template-columns: 1fr; }
+    }
+
+    .status-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+    .badge.running { border-color: var(--c-ok); color: var(--c-ok); }
+    .badge.preview { border-color: var(--c-shared); color: var(--c-shared); }
+    .badge.failed { border-color: var(--c-err); color: var(--c-err); }
+    .badge.done { border-color: var(--c-ok); color: var(--c-ok); }
+
+    .stage-title {
+      font-size: 1.05rem;
+      font-weight: 650;
+      margin: 0 0 3px;
+    }
+    .stage-detail {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 0 0 12px;
+      min-height: 1.25em;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--c-shared), var(--c-roblox), var(--c-2d));
+      transition: width 420ms ease;
+    }
+    .progress-fill.running {
+      background-size: 200% 100%;
+      animation: shimmer 2.2s linear infinite;
+    }
+    @keyframes shimmer {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 7px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .progress-meta strong { color: var(--text); }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .stat-label {
+      font-size: 0.72rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stat-value {
+      font-size: 0.96rem;
+      font-weight: 700;
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tools-trail {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      margin-top: 12px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border);
+    }
+    .tool-chip {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .tool-chip.active {
+      color: var(--text);
+      border-color: var(--c-ok);
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.16);
+    }
+
+    /* Flow Chart */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+    .hint {
+      font-size: 0.79rem;
+      color: var(--muted);
+    }
+
+    .svg-wrap {
+      overflow-x: auto;
+      padding: 12px;
+    }
+    svg#flowSvg {
+      width: 100%;
+      min-width: 980px;
+      height: auto;
+      display: block;
+      user-select: none;
+    }
+
+    .edge {
+      fill: none;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: opacity 220ms ease, stroke-width 220ms ease;
+    }
+    .edge.animated {
+      stroke-dasharray: 8 6;
+      animation: flowDash 1.2s linear infinite;
+    }
+    .edge.dimmed { opacity: 0.11; animation: none; }
+    .edge.highlight { stroke-width: 3.1; opacity: 1; }
+    @keyframes flowDash {
+      to { stroke-dashoffset: -28; }
+    }
+
+    .node-group { cursor: pointer; transition: opacity 220ms ease; }
+    .node-group.dimmed { opacity: 0.2; }
+    .node-box { transition: stroke-width 150ms ease, filter 150ms ease; }
+    .node-group:hover .node-box { stroke-width: 2.6; }
+    .node-group.selected .node-box { stroke-width: 3.2; }
+
+    .node-group.live-active .node-box {
+      stroke: var(--c-ok) !important;
+      stroke-width: 3.4 !important;
+      filter: drop-shadow(0 0 10px rgba(34, 197, 94, 0.65));
+    }
+    .live-ring {
+      fill: none;
+      stroke: var(--c-ok);
+      stroke-width: 2.5;
+      opacity: 0;
+    }
+    .node-group.live-active .live-ring {
+      animation: nodePulse 1.5s ease-out infinite;
+    }
+    @keyframes nodePulse {
+      0% { opacity: 0.85; stroke-width: 3; }
+      100% { opacity: 0; stroke-width: 10; }
+    }
+
+    /* Bottom row: Node details + Recent Jobs */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 860px) {
+      .bottom-grid { grid-template-columns: 1fr; }
+    }
+
+    .detail-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .detail-title { font-weight: 700; font-size: 0.98rem; }
+    .detail-desc { margin: 0; font-size: 0.86rem; color: var(--muted); }
+    .detail-extra {
+      margin-top: 10px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .jobs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .job-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+    }
+    .job-row-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .job-row-right { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+    .empty-note {
+      font-size: 0.83rem;
+      color: var(--muted);
+      padding: 10px 0 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="eyebrow"><span class="dot pulse" id="connDot"></span><span id="connText">Server Online • Live Monitoring</span></div>
+        <h1>GenAnimation — Live Pipeline &amp; Tool Flow</h1>
+        <p>One shared set of tools powering three separate video styles — track active tools, progress, and time remaining in real time.</p>
+      </div>
+      <div class="actions">
+        <button class="btn primary" id="previewBtn" type="button">Preview Live Flow</button>
+        <button class="btn" id="themeBtn" type="button">Light Mode</button>
+        <a class="btn" href="/docs" target="_blank" rel="noopener">API Docs</a>
+        <a class="btn" href="/health" target="_blank" rel="noopener">Health</a>
+      </div>
+    </header>
+
+    <!-- Live Real-Time Progress Monitor -->
+    <section class="card" aria-label="Live video generation progress">
+      <div class="monitor-grid">
+        <div>
+          <div class="status-row">
+            <span class="badge" id="jobStatusBadge"><span class="swatch" style="background: var(--muted)"></span> Idle</span>
+            <span class="badge" id="jobPipelineBadge">No active video</span>
+            <span class="hint" id="jobRefText"></span>
+          </div>
+          <h2 class="stage-title" id="stageTitle">Waiting for a video generation job</h2>
+          <p class="stage-detail" id="stageDetail">When someone starts creating a video, the active tools, glowing path, progress bar, and ETA will update automatically here every 1.5 seconds.</p>
+          <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressTrack">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-meta">
+            <span>Progress: <strong id="progressPct">0%</strong></span>
+            <span>Elapsed: <strong id="elapsedText">0s</strong></span>
+            <span>Est. Remaining (ETA): <strong id="etaText">—</strong></span>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Tool In Use Now</div>
+            <div class="stat-value" id="activeToolText">None (Standby)</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Active Jobs</div>
+            <div class="stat-value" id="activeCountText">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Completed</div>
+            <div class="stat-value" id="completedCountText">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Failed</div>
+            <div class="stat-value" id="failedCountText">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tools-trail">
+        <span class="hint">Active steps right now:</span>
+        <span class="tool-chip" data-chip="runps1">Launcher</span>
+        <span class="tool-chip" data-chip="resolve">Tool Finder</span>
+        <span class="tool-chip" data-chip="core">Planner &amp; Checks</span>
+        <span class="tool-chip" data-chip="edgetts">Voice Generator</span>
+        <span class="tool-chip" data-chip="audioio">Audio Helper</span>
+        <span class="tool-chip" data-chip="venv">Python Engine</span>
+        <span class="tool-chip" data-chip="ffmpeg">Video &amp; Audio Engine</span>
+        <span class="tool-chip" data-chip="node">JS Runtime</span>
+      </div>
+    </section>
+
+    <!-- Flow Filters -->
+    <div class="filter-row">
+      <div class="filter-group" id="filterBar">
+        <button class="btn pill active-pill" data-flow="all" type="button">All Flows</button>
+        <button class="btn pill" data-flow="p25d" type="button"><span class="swatch" style="background: var(--c-25d)"></span>2.5D Stickman</button>
+        <button class="btn pill" data-flow="p2d" type="button"><span class="swatch" style="background: var(--c-2d)"></span>2D Mythology</button>
+        <button class="btn pill" data-flow="roblox" type="button"><span class="swatch" style="background: var(--c-roblox)"></span>Roblox 3D</button>
+        <button class="btn pill" data-flow="shared" type="button"><span class="swatch" style="background: var(--c-shared)"></span>Shared Tools Only</button>
+      </div>
+      <div class="hint">Click any box to see what it does in plain English • Green glow = currently running</div>
+    </div>
+
+    <!-- Flow Graph -->
+    <section class="card svg-wrap">
+      <svg id="flowSvg" viewBox="0 0 1280 650" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GenAnimation unified tool flow diagram">
+        <defs>
+          <marker id="arr-p25d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--c-25d)" />
+          </marker>
+          <marker id="arr-p2d" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--c-2d)" />
+          </marker>
+          <marker id="arr-roblox" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--c-roblox)" />
+          </marker>
+          <marker id="arr-shared" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+            <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="var(--c-shared)" />
+          </marker>
+        </defs>
+
+        <!-- Swimlanes -->
+        <g opacity="0.65">
+          <rect x="14" y="18" width="166" height="614" rx="12" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="4 4" />
+          <text x="97" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">1. START</text>
+
+          <rect x="206" y="18" width="234" height="614" rx="12" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="4 4" />
+          <text x="323" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">2. SHARED HELPERS</text>
+
+          <rect x="466" y="18" width="194" height="614" rx="12" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="4 4" />
+          <text x="563" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">3. CORE ENGINES</text>
+
+          <rect x="686" y="18" width="380" height="614" rx="12" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="4 4" />
+          <text x="876" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">4. SEPARATE VIDEO STYLES</text>
+
+          <rect x="1092" y="18" width="174" height="614" rx="12" fill="var(--surface-2)" stroke="var(--border)" stroke-dasharray="4 4" />
+          <text x="1179" y="42" text-anchor="middle" font-size="12" font-weight="700" fill="var(--muted)">5. FINAL VIDEOS</text>
+        </g>
+
+        <!-- Style lane tints -->
+        <g opacity="0.11">
+          <rect x="698" y="64" width="556" height="164" rx="10" fill="var(--c-25d)" />
+          <rect x="698" y="250" width="556" height="164" rx="10" fill="var(--c-2d)" />
+          <rect x="698" y="436" width="556" height="176" rx="10" fill="var(--c-roblox)" />
+        </g>
+
+        <g id="edgesLayer"></g>
+        <g id="nodesLayer"></g>
+      </svg>
+    </section>
+
+    <!-- Bottom Info Panels -->
+    <div class="bottom-grid">
+      <section class="card" id="detailPanel">
+        <div class="detail-head">
+          <span class="swatch" id="detailDot" style="background: var(--c-shared)"></span>
+          <span class="detail-title" id="detailTitle">How This Architecture Works</span>
+          <span class="badge" id="detailBadge">Overview</span>
+        </div>
+        <p class="detail-desc" id="detailDesc">
+          Instead of duplicating tools in three separate folders, every video style calls the same shared helpers and core engines once. Each style still renders completely separately and saves its own MP4 file — and temporary intermediate files on the user's PC are deleted right after export.
+        </p>
+        <div class="detail-extra" id="detailExtra">
+          Tip: Click any box above to see what that step does, or click <strong>Preview Live Flow</strong> to watch a sample real-time progress run.
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="detail-head">
+          <span class="detail-title">Recent Activity</span>
+          <span class="badge" id="recentNote">Live feed (private details hidden)</span>
+        </div>
+        <div class="jobs-list" id="recentJobsList">
+          <div class="empty-note">No jobs recorded yet.</div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const COLORS = {
+      p25d: 'var(--c-25d)',
+      p2d: 'var(--c-2d)',
+      roblox: 'var(--c-roblox)',
+      shared: 'var(--c-shared)'
+    };
+    const GROUP_LABEL = {
+      p25d: '2.5D Stickman',
+      p2d: '2D Mythology',
+      roblox: 'Roblox 3D',
+      shared: 'Shared Tool'
+    };
+
+    // Human-readable node labels explaining what each box actually does
+    const nodes = [
+      {
+        id: 'runps1', x: 28, y: 272, w: 138, h: 102, group: 'shared',
+        title: 'One-Click Launcher', subtitle: 'Starts chosen style', tag: '1 entry point',
+        desc: 'The single starting point for everything. You pick which video style you want (2.5D Stickman, 2D Mythology, or Roblox 3D), and it starts the right workflow without duplicating scripts.',
+        role: 'Connects your request to the shared tool finder and launches one pipeline at a time.'
+      },
+      {
+        id: 'resolve', x: 222, y: 86, w: 202, h: 88, group: 'shared',
+        title: 'Tool & Path Finder', subtitle: 'Locates installed tools', tag: 'Checks once',
+        desc: 'Automatically finds Python, FFmpeg, FFprobe, and Node.js once so all three pipelines use the exact same installed copies on the machine.',
+        role: 'Prevents version mismatches and removes duplicate setup logic.'
+      },
+      {
+        id: 'core', x: 222, y: 204, w: 202, h: 98, group: 'shared',
+        title: 'Planner & Checks', subtitle: 'Settings, logs & status', tag: 'Shared brain',
+        desc: 'Loads settings, checks system readiness, writes clean logs, and tracks live job progress and estimated time remaining (ETA) for the dashboard.',
+        role: 'Shared by both the 2.5D Stickman and 2D Mythology pipelines.'
+      },
+      {
+        id: 'audioio', x: 222, y: 332, w: 202, h: 86, group: 'shared',
+        title: 'Audio File Helper', subtitle: 'Reads & saves WAV audio', tag: 'Clean 48 kHz',
+        desc: 'A single utility for reading and saving crisp 48 kHz mono audio files used when generating background music and sound effects.',
+        role: 'Shared by both Stickman synth SFX and Mythology temple SFX.'
+      },
+      {
+        id: 'edgetts', x: 222, y: 450, w: 202, h: 92, group: 'shared',
+        title: 'Free Voice Generator', subtitle: 'Text to speech + timing', tag: 'No key needed',
+        desc: 'Turns narration text into natural speech and word-by-word caption timings using Microsoft Edge read-aloud voices — without requiring a GPU or API key.',
+        role: 'Single shared voice route replacing duplicate voice packages.'
+      },
+      {
+        id: 'venv', x: 482, y: 120, w: 162, h: 88, group: 'shared',
+        title: 'Python Environment', subtitle: '1 shared Python setup', tag: 'Shared runtime',
+        desc: 'One unified Python environment shared by all three pipelines for planning, audio utilities, voice generation, and word alignment.',
+        role: 'Saves disk space and prevents duplicate installs.'
+      },
+      {
+        id: 'ffmpeg', x: 482, y: 274, w: 162, h: 88, group: 'shared',
+        title: 'Video & Audio Engine', subtitle: 'Mixes & exports MP4', tag: 'FFmpeg',
+        desc: 'Handles encoding, audio mixing, loudness balancing, video muxing, and final MP4 verification across every style.',
+        role: 'Single system FFmpeg binary (duplicate bundled copy removed).'
+      },
+      {
+        id: 'node', x: 482, y: 428, w: 162, h: 88, group: 'shared',
+        title: 'JavaScript Runtime', subtitle: 'Drives visual renderers', tag: 'Node.js',
+        desc: 'Runs both the 2.5D Remotion animation engine and the Roblox 3D Three.js + headless browser renderer.',
+        role: 'Shared runtime driving two independent rendering engines.'
+      },
+      {
+        id: 'p25_shim', x: 712, y: 92, w: 158, h: 108, group: 'p25d',
+        title: 'Stickman Prep & SFX', subtitle: 'Music & action sounds', tag: '2.5D only',
+        desc: 'Prepares vertical stickman episode scenes and synthesizes motivational pulsing music plus impact, leap, and whoosh sound effects.',
+        role: 'Calls shared Planner & Audio Helper — never mixes with other styles.'
+      },
+      {
+        id: 'p25_rem', x: 900, y: 92, w: 152, h: 108, group: 'p25d',
+        title: '2.5D Stickman Video', subtitle: 'Animates scenes', tag: '1080×1920',
+        desc: 'Renders crisp 2.5D vertical stickman animations frame by frame using React & Remotion on the user\'s GPU/CPU.',
+        role: 'Runs inside a temporary job folder and cleans up intermediates afterward.'
+      },
+      {
+        id: 'p2d_shim', x: 712, y: 278, w: 158, h: 108, group: 'p2d',
+        title: 'Mythology Prep & SFX', subtitle: 'Temple & story sounds', tag: '2D only',
+        desc: 'Loads character/stage glossaries and synthesizes authentic shadow-puppet sound effects like temple bells, chimes, and earth rumbles.',
+        role: 'Calls shared Planner & Audio Helper — keeps mythology assets isolated.'
+      },
+      {
+        id: 'p2d_ren', x: 900, y: 278, w: 152, h: 108, group: 'p2d',
+        title: '2D Shadow-Puppet', subtitle: 'Hindi story animation', tag: '1920×1080',
+        desc: 'Draws Tholu Bommalata shadow-puppet frames synced to Hindi narration (using local Indic Parler-TTS with the user\'s HF token, or free Edge voice).',
+        role: 'Renders independently and deletes temporary files when done.'
+      },
+      {
+        id: 'rb_voice', x: 712, y: 468, w: 158, h: 112, group: 'roblox',
+        title: 'Roblox Voice & Sync', subtitle: 'Speech + lip-sync timing', tag: '3D only',
+        desc: 'Creates character narration (local Chatterbox GPU voice, paid APIs, or the shared Free Voice Generator) and builds mouth lip-sync data.',
+        role: 'Uses the shared FFmpeg & Free Voice Generator instead of duplicates.'
+      },
+      {
+        id: 'rb_eng', x: 900, y: 468, w: 152, h: 112, group: 'roblox',
+        title: 'Roblox 3D Filmmaker', subtitle: 'Films 3D scenes', tag: 'Three.js 3D',
+        desc: 'Assembles 3D characters, cameras, lighting, props, and captions, then captures frames with a headless browser and encodes them via FFmpeg.',
+        role: 'Keeps all 3D rendering separate from 2D and 2.5D workflows.'
+      },
+      {
+        id: 'out_25d', x: 1106, y: 104, w: 146, h: 84, group: 'p25d',
+        title: 'Stickman MP4', subtitle: 'Final vertical video', tag: 'Separate output',
+        desc: 'Only the finished 2.5D Stickman MP4 is kept for the user. All temporary job files are wiped automatically.',
+        role: 'Never combined with 2D or Roblox outputs.'
+      },
+      {
+        id: 'out_2d', x: 1106, y: 290, w: 146, h: 84, group: 'p2d',
+        title: 'Mythology MP4', subtitle: 'Final story video', tag: 'Separate output',
+        desc: 'Only the finished 2D Shadow-Puppet MP4 is kept for the user. Temporary audio and frames are deleted after export.',
+        role: 'Never combined with 2.5D or Roblox outputs.'
+      },
+      {
+        id: 'out_rb', x: 1106, y: 482, w: 146, h: 84, group: 'roblox',
+        title: 'Roblox 3D MP4', subtitle: 'Final 3D short', tag: 'Separate output',
+        desc: 'Only the finished Roblox 3D Short MP4 is kept for the user. Temporary intermediates are cleared right after saving.',
+        role: 'Never combined with 2.5D or 2D outputs.'
+      }
+    ];
+
+    const edges = [
+      { from: 'runps1', to: 'resolve', flows: ['shared', 'p25d', 'p2d', 'roblox'], color: 'shared' },
+      { from: 'resolve', to: 'venv', flows: ['shared', 'p25d', 'p2d', 'roblox'], color: 'shared' },
+      { from: 'resolve', to: 'ffmpeg', flows: ['shared', 'p25d', 'p2d', 'roblox'], color: 'shared' },
+      { from: 'resolve', to: 'node', flows: ['shared', 'p25d', 'roblox'], color: 'shared' },
+      { from: 'core', to: 'venv', flows: ['shared', 'p25d', 'p2d'], color: 'shared' },
+      { from: 'edgetts', to: 'venv', flows: ['shared', 'roblox', 'p2d'], color: 'shared' },
+
+      { from: 'core', to: 'p25_shim', flows: ['p25d'], color: 'p25d', offset: -20 },
+      { from: 'audioio', to: 'p25_shim', flows: ['p25d'], color: 'p25d', offset: -36 },
+      { from: 'ffmpeg', to: 'p25_rem', flows: ['p25d'], color: 'p25d', offset: -30 },
+      { from: 'node', to: 'p25_rem', flows: ['p25d'], color: 'p25d', offset: -12 },
+      { from: 'p25_shim', to: 'p25_rem', flows: ['p25d'], color: 'p25d' },
+      { from: 'p25_rem', to: 'out_25d', flows: ['p25d'], color: 'p25d' },
+
+      { from: 'core', to: 'p2d_shim', flows: ['p2d'], color: 'p2d', offset: 14 },
+      { from: 'audioio', to: 'p2d_shim', flows: ['p2d'], color: 'p2d', offset: 0 },
+      { from: 'edgetts', to: 'p2d_ren', flows: ['p2d'], color: 'p2d', offset: 18 },
+      { from: 'ffmpeg', to: 'p2d_ren', flows: ['p2d'], color: 'p2d', offset: 10 },
+      { from: 'p2d_shim', to: 'p2d_ren', flows: ['p2d'], color: 'p2d' },
+      { from: 'p2d_ren', to: 'out_2d', flows: ['p2d'], color: 'p2d' },
+
+      { from: 'edgetts', to: 'rb_voice', flows: ['roblox'], color: 'roblox', offset: 22 },
+      { from: 'ffmpeg', to: 'rb_voice', flows: ['roblox'], color: 'roblox', offset: 24 },
+      { from: 'node', to: 'rb_eng', flows: ['roblox'], color: 'roblox', offset: 14 },
+      { from: 'rb_voice', to: 'rb_eng', flows: ['roblox'], color: 'roblox' },
+      { from: 'rb_eng', to: 'out_rb', flows: ['roblox'], color: 'roblox' }
+    ];
+
+    const byId = Object.fromEntries(nodes.map(n => [n.id, n]));
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const edgesLayer = document.getElementById('edgesLayer');
+    const nodesLayer = document.getElementById('nodesLayer');
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, String(v));
+      return el;
+    }
+
+    function edgePath(e) {
+      const a = byId[e.from], b = byId[e.to];
+      const x1 = a.x + a.w, y1 = a.y + a.h / 2;
+      const x2 = b.x, y2 = b.y + b.h / 2;
+      const dx = Math.max(44, (x2 - x1) * 0.52);
+      const lift = e.offset || 0;
+      return `M ${x1} ${y1} C ${x1 + dx} ${y1 + lift}, ${x2 - dx} ${y2 + lift}, ${x2} ${y2}`;
+    }
+
+    const edgeEls = edges.map(e => {
+      const p = svgEl('path', {
+        d: edgePath(e),
+        class: 'edge animated',
+        stroke: COLORS[e.color],
+        'marker-end': `url(#arr-${e.color})`,
+        opacity: e.color === 'shared' ? '0.78' : '0.88'
+      });
+      edgesLayer.appendChild(p);
+      return { data: e, el: p };
+    });
+
+    const nodeEls = nodes.map(n => {
+      const g = svgEl('g', { class: 'node-group', transform: `translate(${n.x}, ${n.y})` });
+      const ring = svgEl('rect', {
+        class: 'live-ring', x: -3, y: -3, width: n.w + 6, height: n.h + 6, rx: 13
+      });
+      const box = svgEl('rect', {
+        class: 'node-box', width: n.w, height: n.h, rx: 11,
+        fill: 'var(--surface)', stroke: COLORS[n.group], 'stroke-width': 1.8
+      });
+      const topBar = svgEl('rect', { x: 0, y: 0, width: n.w, height: 6, rx: 3, fill: COLORS[n.group] });
+
+      const title = svgEl('text', {
+        x: n.w / 2, y: Math.round(n.h * 0.40),
+        'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: 'var(--text)'
+      });
+      title.textContent = n.title;
+
+      const sub = svgEl('text', {
+        x: n.w / 2, y: Math.round(n.h * 0.62),
+        'text-anchor': 'middle', 'font-size': 11.5, fill: 'var(--muted)'
+      });
+      sub.textContent = n.subtitle;
+
+      const pill = svgEl('rect', {
+        x: 12, y: n.h - 26, width: n.w - 24, height: 18, rx: 9,
+        fill: 'var(--surface-2)', stroke: 'var(--border)', 'stroke-width': 0.9
+      });
+      const tag = svgEl('text', {
+        x: n.w / 2, y: n.h - 13.5,
+        'text-anchor': 'middle', 'font-size': 10.5, 'font-weight': 600, fill: 'var(--muted)'
+      });
+      tag.textContent = n.tag;
+
+      g.append(ring, box, topBar, title, sub, pill, tag);
+      g.addEventListener('click', () => showNodeDetail(n));
+      nodesLayer.appendChild(g);
+      return { data: n, el: g };
+    });
+
+    function showNodeDetail(n) {
+      nodeEls.forEach(({ data, el }) => el.classList.toggle('selected', data.id === n.id));
+      document.getElementById('detailDot').style.background = COLORS[n.group];
+      document.getElementById('detailTitle').textContent = n.title;
+      document.getElementById('detailBadge').textContent = GROUP_LABEL[n.group];
+      document.getElementById('detailDesc').textContent = n.desc;
+      document.getElementById('detailExtra').textContent = n.role;
+    }
+
+    let currentFilter = 'all';
+    function applyFilter(flow) {
+      currentFilter = flow;
+      document.querySelectorAll('#filterBar button').forEach(b => {
+        b.classList.toggle('active-pill', b.dataset.flow === flow);
+      });
+      const activeIds = new Set();
+      edgeEls.forEach(({ data, el }) => {
+        const match = flow === 'all' || data.flows.includes(flow);
+        el.classList.toggle('dimmed', !match);
+        el.classList.toggle('highlight', match && flow !== 'all');
+        el.classList.toggle('animated', match);
+        if (match) { activeIds.add(data.from); activeIds.add(data.to); }
+      });
+      nodeEls.forEach(({ data, el }) => {
+        const match = flow === 'all' || activeIds.has(data.id) || data.group === flow;
+        el.classList.toggle('dimmed', !match);
+      });
+    }
+
+    document.querySelectorAll('#filterBar button').forEach(btn => {
+      btn.addEventListener('click', () => applyFilter(btn.dataset.flow));
+    });
+
+    // Formatting helpers
+    function fmtDuration(sec) {
+      if (sec == null || !isFinite(sec)) return '—';
+      const s = Math.max(0, Math.round(sec));
+      if (s < 60) return `${s}s`;
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}m ${r < 10 ? '0' : ''}${r}s`;
+    }
+
+    function pipelineLabel(p) {
+      return ({ '2.5d': '2.5D Stickman', '2d': '2D Mythology', 'roblox': 'Roblox 3D' })[p] || 'No active video';
+    }
+
+    function pipelineFilterKey(p) {
+      return ({ '2.5d': 'p25d', '2d': 'p2d', 'roblox': 'roblox' })[p] || 'all';
+    }
+
+    function updateMonitor(job, isPreview = false) {
+      const badge = document.getElementById('jobStatusBadge');
+      const pipeBadge = document.getElementById('jobPipelineBadge');
+      const refText = document.getElementById('jobRefText');
+      const stageTitle = document.getElementById('stageTitle');
+      const stageDetail = document.getElementById('stageDetail');
+      const fill = document.getElementById('progressFill');
+      const track = document.getElementById('progressTrack');
+      const pctEl = document.getElementById('progressPct');
+      const elapsedEl = document.getElementById('elapsedText');
+      const etaEl = document.getElementById('etaText');
+      const activeToolEl = document.getElementById('activeToolText');
+
+      // Reset live node glow
+      nodeEls.forEach(({ el }) => el.classList.remove('live-active'));
+      document.querySelectorAll('.tool-chip').forEach(c => c.classList.remove('active'));
+
+      if (!job) {
+        badge.className = 'badge';
+        badge.textContent = 'Idle';
+        pipeBadge.textContent = 'No active video';
+        refText.textContent = '';
+        stageTitle.textContent = 'Waiting for a video generation job';
+        stageDetail.textContent = 'When someone starts creating a video, the active tools, glowing path, progress bar, and ETA will update automatically here.';
+        fill.style.width = '0%';
+        fill.classList.remove('running');
+        track.setAttribute('aria-valuenow', '0');
+        pctEl.textContent = '0%';
+        elapsedEl.textContent = '0s';
+        etaEl.textContent = '—';
+        activeToolEl.textContent = 'None (Standby)';
+        return;
+      }
+
+      const st = job.status || 'running';
+      badge.className = `badge ${isPreview ? 'preview' : st}`;
+      badge.textContent = isPreview ? 'Preview Demo' : ({
+        ready: 'Queued', running: 'Creating Video', done: 'Completed', failed: 'Failed'
+      }[st] || st);
+
+      pipeBadge.textContent = pipelineLabel(job.pipeline);
+      refText.textContent = job.job_ref ? `Job #${job.job_ref}` : '';
+      stageTitle.textContent = job.stage || 'Working…';
+      stageDetail.textContent = job.detail || '';
+
+      const pct = Math.max(0, Math.min(100, Number(job.progress || 0)));
+      fill.style.width = `${pct}%`;
+      fill.classList.toggle('running', st === 'running' || isPreview);
+      track.setAttribute('aria-valuenow', String(Math.round(pct)));
+      pctEl.textContent = `${Math.round(pct)}%`;
+      elapsedEl.textContent = fmtDuration(job.elapsed_sec);
+      etaEl.textContent = st === 'done' ? '0s' : fmtDuration(job.eta_sec);
+      activeToolEl.textContent = job.tool || 'Working…';
+
+      const activeSet = new Set(job.active_nodes || []);
+      nodeEls.forEach(({ data, el }) => {
+        if (activeSet.has(data.id)) el.classList.add('live-active');
+      });
+      document.querySelectorAll('.tool-chip').forEach(chip => {
+        if (activeSet.has(chip.dataset.chip)) chip.classList.add('active');
+      });
+    }
+
+    function renderRecentJobs(jobs) {
+      const list = document.getElementById('recentJobsList');
+      list.textContent = '';
+      if (!jobs || !jobs.length) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-note';
+        empty.textContent = 'No jobs recorded yet.';
+        list.appendChild(empty);
+        return;
+      }
+      jobs.forEach(j => {
+        const row = document.createElement('div');
+        row.className = 'job-row';
+
+        const left = document.createElement('div');
+        left.className = 'job-row-left';
+        const sw = document.createElement('span');
+        sw.className = 'swatch';
+        sw.style.background = COLORS[pipelineFilterKey(j.pipeline)] || 'var(--c-shared)';
+        const lbl = document.createElement('strong');
+        lbl.textContent = pipelineLabel(j.pipeline);
+        const ref = document.createElement('span');
+        ref.className = 'hint';
+        ref.textContent = `#${j.job_ref} • ${j.stage || j.status}`;
+        left.append(sw, lbl, ref);
+
+        const right = document.createElement('div');
+        right.className = 'job-row-right';
+        right.textContent = `${Math.round(j.progress || 0)}% • ${fmtDuration(j.elapsed_sec)}`;
+
+        row.append(left, right);
+        list.appendChild(row);
+      });
+    }
+
+    // Client-side preview simulation (never hits server or creates fake jobs)
+    let previewTimer = null;
+    const previewSteps = [
+      { pipeline: '2.5d', stage: 'Launching video workflow', tool: 'One-Click Launcher', active_nodes: ['runps1', 'resolve'], progress: 12, elapsed_sec: 3, eta_sec: 22, detail: 'Checking Python, FFmpeg, and Node.js once.' },
+      { pipeline: '2.5d', stage: 'Preparing scenes & sound plan', tool: 'Planner & Checks', active_nodes: ['core', 'venv', 'p25_shim'], progress: 30, elapsed_sec: 8, eta_sec: 18, detail: 'Downloading temporary job files into user workspace.' },
+      { pipeline: '2.5d', stage: 'Synthesizing music & SFX', tool: 'Audio File Helper', active_nodes: ['audioio', 'p25_shim'], progress: 48, elapsed_sec: 13, eta_sec: 14, detail: 'Generating 48 kHz mono soundtrack locally.' },
+      { pipeline: '2.5d', stage: 'Rendering 2.5D stickman frames', tool: '2.5D Stickman Video (GPU)', active_nodes: ['node', 'p25_rem'], progress: 74, elapsed_sec: 21, eta_sec: 7, detail: 'Drawing vertical 1080×1920 frames on user\'s PC.' },
+      { pipeline: '2.5d', stage: 'Muxing final MP4 & verifying', tool: 'Video & Audio Engine (FFmpeg)', active_nodes: ['ffmpeg', 'p25_rem'], progress: 92, elapsed_sec: 26, eta_sec: 2, detail: 'Combining video and audio cleanly.' },
+      { pipeline: '2.5d', stage: 'Completed — temp files wiped', tool: 'Stickman MP4 Ready', active_nodes: ['out_25d'], progress: 100, elapsed_sec: 29, eta_sec: 0, status: 'done', detail: 'Only the final MP4 remains on the user\'s PC.' }
+    ];
+
+    document.getElementById('previewBtn').addEventListener('click', (e) => {
+      if (previewTimer) {
+        clearInterval(previewTimer);
+        previewTimer = null;
+        e.currentTarget.textContent = 'Preview Live Flow';
+        applyFilter('all');
+        pollLive();
+        return;
+      }
+      e.currentTarget.textContent = 'Stop Preview';
+      let i = 0;
+      applyFilter('p25d');
+      updateMonitor({ ...previewSteps[i], status: 'running', job_ref: 'demo01' }, true);
+      previewTimer = setInterval(() => {
+        i = (i + 1) % previewSteps.length;
+        const step = previewSteps[i];
+        updateMonitor({ ...step, status: step.status || 'running', job_ref: 'demo01' }, true);
+      }, 1700);
+    });
+
+    // Theme toggle
+    document.getElementById('themeBtn').addEventListener('click', (e) => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      e.currentTarget.textContent = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+    });
+
+    // Real-time polling from /api/live
+    async function pollLive() {
+      try {
+        const res = await fetch('/api/live', { cache: 'no-store' });
+        if (!res.ok) throw new Error('offline');
+        const data = await res.json();
+        document.getElementById('connDot').style.background = 'var(--c-ok)';
+        document.getElementById('connText').textContent = 'Server Online • Live Monitoring';
+        document.getElementById('activeCountText').textContent = String(data.active_count ?? 0);
+        document.getElementById('completedCountText').textContent = String(data.completed_count ?? 0);
+        document.getElementById('failedCountText').textContent = String(data.failed_count ?? 0);
+        renderRecentJobs(data.recent_jobs || []);
+
+        if (!previewTimer) {
+          if (data.active_job) {
+            updateMonitor(data.active_job, false);
+          } else {
+            updateMonitor(null, false);
+          }
+        }
+      } catch {
+        document.getElementById('connDot').style.background = 'var(--c-err)';
+        document.getElementById('connText').textContent = 'Connection Lost • Retrying…';
+      }
+    }
+
+    pollLive();
+    setInterval(pollLive, 1500);
+  </script>
+</body>
+</html>
