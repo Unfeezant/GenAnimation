@@ -30,10 +30,12 @@ from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse
+from starlette.background import BackgroundTask
 from pydantic import BaseModel, Field
 
 BASE_DIR = Path(__file__).resolve().parent
+WORKSPACE_ROOT = BASE_DIR.parent
 UI_FILE = BASE_DIR / "ui.html"
 
 
@@ -268,14 +270,19 @@ def _cleanup_old_jobs() -> None:
             try:
                 meta = json.loads(sf.read_text(encoding="utf-8"))
                 updated = float(meta.get("updated_at", updated))
-                # Wipe intermediates if bundle expired or job finished
+                # Wipe intermediates or stale bundle.zip if bundle expired or job finished
                 inter = entry / "intermediates"
-                if inter.is_dir() and (
+                bzip = entry / "bundle.zip"
+                should_wipe = (
                     meta.get("status") in ("done", "failed")
                     or meta.get("bundle_downloaded")
                     or (now - float(meta.get("created_at", updated))) > BUNDLE_TTL_SECONDS
-                ):
-                    shutil.rmtree(inter, ignore_errors=True)
+                )
+                if should_wipe:
+                    if inter.is_dir():
+                        shutil.rmtree(inter, ignore_errors=True)
+                    if bzip.is_file():
+                        bzip.unlink(missing_ok=True)
             except (OSError, json.JSONDecodeError):
                 pass
         if (now - updated) > JOB_RETENTION_SEC:
@@ -443,8 +450,216 @@ def _build_roblox_intermediates(req: CreateJobRequest, job_id: str, out_dir: Pat
     return ["story.json"]
 
 
+def _copy_tree_filtered(
+    src: Path,
+    dst: Path,
+    skip_dirs: set[str],
+    skip_files: set[str] | None = None,
+    skip_suffixes: tuple[str, ...] = (".pyc", ".pyo", ".mp4", ".mov", ".log", ".tmp"),
+) -> None:
+    """Copy a directory tree skipping caches, venvs, node_modules, secrets, and temp outputs."""
+    if not src.is_dir():
+        return
+    skip_files_set = skip_files or set()
+    for root, dirs, files in os.walk(src):
+        dirs[:] = [d for d in dirs if d not in skip_dirs]
+        rel = Path(root).relative_to(src)
+        target_dir = dst / rel
+        target_dir.mkdir(parents=True, exist_ok=True)
+        for fname in files:
+            if fname in skip_files_set or fname.startswith(".env"):
+                continue
+            if fname.lower().endswith(skip_suffixes):
+                continue
+            shutil.copy2(Path(root) / fname, target_dir / fname)
+
+
+def _render_entry_script(pipeline: str) -> str:
+    """Self-contained entrypoint executed inside %TEMP% on the user's GPU/PC."""
+    if pipeline == "2.5d":
+        return '''"""Ephemeral entrypoint for 2.5D Stickman (Remotion) rendering."""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--work-dir", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+
+    work = Path(args.work_dir).resolve()
+    pipe = work / "pipeline"
+    remotion_dir = pipe / "remotion"
+    shared_dir = work / "shared"
+    ep_path = work / "episode.json"
+    out_mp4 = Path(args.output).resolve()
+
+    if not (remotion_dir / "node_modules").is_dir():
+        npm_cmd = shutil.which("npm.cmd") or shutil.which("npm")
+        if not npm_cmd:
+            raise SystemExit("npm not found on PATH. Install Node.js LTS.")
+        subprocess.run([npm_cmd, "ci", "--no-audit", "--no-fund"], cwd=remotion_dir, check=True)
+
+    env = os.environ.copy()
+    env["PYTHONPATH"] = f"{pipe / 'src'}{os.pathsep}{shared_dir}"
+    subprocess.run(
+        [sys.executable, "-m", "studio", "render-style", str(ep_path), "--output", str(out_mp4)],
+        cwd=pipe,
+        env=env,
+        check=True,
+    )
+    return 0 if out_mp4.is_file() else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''
+    if pipeline == "2d":
+        return '''"""Ephemeral entrypoint for 2D Shadow-Puppet (Mythology) rendering."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--work-dir", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+
+    work = Path(args.work_dir).resolve()
+    pipe = work / "pipeline"
+    shared_dir = work / "shared"
+    ep_path = work / "episode.json"
+    out_mp4 = Path(args.output).resolve()
+    ep_data = json.loads(ep_path.read_text(encoding="utf-8"))
+    ep_id = ep_data["episode_id"]
+
+    env = os.environ.copy()
+    env["PYTHONPATH"] = f"{pipe / 'src'}{os.pathsep}{shared_dir}"
+    # Use user's local HF_TOKEN if present; otherwise let pipeline fall back cleanly
+    if not env.get("STUDIO_TTS_BACKEND") and not env.get("HF_TOKEN"):
+        env["STUDIO_TTS_BACKEND"] = "edge_hindi"
+
+    subprocess.run(
+        [sys.executable, "-m", "studio", "render-style", str(ep_path)],
+        cwd=pipe,
+        env=env,
+        check=True,
+    )
+    produced = pipe / "projects" / ep_id / "output" / f"{ep_id}.mp4"
+    if not produced.is_file():
+        matches = list((pipe / "projects").rglob("*.mp4"))
+        if not matches:
+            raise SystemExit("2D render finished but no output MP4 was produced.")
+        produced = matches[0]
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    shutil.move(str(produced), str(out_mp4))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''
+    return '''"""Ephemeral entrypoint for Roblox 3D Shorts rendering."""
+from __future__ import annotations
+
+import argparse
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--work-dir", required=True)
+    parser.add_argument("--output", required=True)
+    args = parser.parse_args()
+
+    work = Path(args.work_dir).resolve()
+    engine = work / "pipeline" / "engine"
+    out_mp4 = Path(args.output).resolve()
+    shutil.copy2(work / "story.json", engine / "story.json")
+
+    node_cmd = shutil.which("node")
+    if not node_cmd:
+        raise SystemExit("node not found on PATH. Install Node.js LTS.")
+
+    if not (engine / "node_modules").is_dir():
+        subprocess.run([node_cmd, "setup.mjs"], cwd=engine, check=True)
+    if (engine / "fetch-models.mjs").is_file():
+        subprocess.run([node_cmd, "fetch-models.mjs"], cwd=engine, check=False)
+
+    env = os.environ.copy()
+    env["STUDIO_SHARED_PYTHON"] = sys.executable
+
+    subprocess.run([sys.executable, "chatterbox_voice.py"], cwd=engine, env=env, check=False)
+    subprocess.run([node_cmd, "mouth.mjs"], cwd=engine, env=env, check=True)
+    subprocess.run([node_cmd, "plan-scene.mjs", "story", "--force"], cwd=engine, env=env, check=True)
+    subprocess.run([node_cmd, "render.mjs", "world"], cwd=engine, env=env, check=True)
+    subprocess.run([node_cmd, "render.mjs", "video", "--out", str(out_mp4)], cwd=engine, env=env, check=True)
+    return 0 if out_mp4.is_file() else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+'''
+
+
+def _pack_renderer_code(pipeline: str, out_dir: Path) -> None:
+    """Include the exact renderer source + shared/ in the one-time ephemeral bundle."""
+    base_skip_dirs = {"__pycache__", ".venv", "venv", "node_modules", "out", "dist", "stills", ".git", ".agents", "docs", "examples", "projects"}
+    shared_src = WORKSPACE_ROOT / "shared"
+    _copy_tree_filtered(shared_src, out_dir / "shared", base_skip_dirs)
+
+    pipe_dst = out_dir / "pipeline"
+    pipe_dst.mkdir(parents=True, exist_ok=True)
+
+    if pipeline == "2.5d":
+        src_root = WORKSPACE_ROOT / "2.5D(stickman)"
+        for sub in ("config", "src", "scripts", "remotion"):
+            _copy_tree_filtered(src_root / sub, pipe_dst / sub, base_skip_dirs)
+        pyproj = src_root / "pyproject.toml"
+        if pyproj.is_file():
+            shutil.copy2(pyproj, pipe_dst / "pyproject.toml")
+    elif pipeline == "2d":
+        src_root = WORKSPACE_ROOT / "2D_characters"
+        for sub in ("config", "src", "memory"):
+            _copy_tree_filtered(src_root / sub, pipe_dst / sub, base_skip_dirs)
+        pyproj = src_root / "pyproject.toml"
+        if pyproj.is_file():
+            shutil.copy2(pyproj, pipe_dst / "pyproject.toml")
+    else:
+        src_root = WORKSPACE_ROOT / "Roblox_characters" / "engine"
+        rb_skip = base_skip_dirs | {"voice", "trends", "models", "outfits", "hair", "faces"}
+        rb_skip_files = {".fk-gl", "bg.mp3", "world.json", "world.txt", "ledger.txt", "storyboard.txt", "story.ep12.backup.json"}
+        _copy_tree_filtered(src_root, pipe_dst / "engine", rb_skip, skip_files=rb_skip_files)
+        # Keep only models/index.json so raw restricted .glb packs are never served from the server
+        idx_file = src_root / "models" / "index.json"
+        if idx_file.is_file():
+            (pipe_dst / "engine" / "models").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(idx_file, pipe_dst / "engine" / "models" / "index.json")
+
+    (out_dir / "render_entry.py").write_text(_render_entry_script(pipeline), encoding="utf-8")
+
+
 def _build_intermediates(req: CreateJobRequest, job_id: str, job_dir: Path) -> None:
-    """Create pipeline-specific intermediate elements for a single job on the server."""
+    """Create pipeline-specific intermediates + renderer code zipped once on disk."""
     intermediates = job_dir / "intermediates"
     intermediates.mkdir(parents=True, exist_ok=True)
 
@@ -458,15 +673,27 @@ def _build_intermediates(req: CreateJobRequest, job_id: str, job_dir: Path) -> N
         files = _build_roblox_intermediates(req, job_id, intermediates)
         entry_file = "story.json"
 
+    _pack_renderer_code(req.pipeline, intermediates)
+
     manifest = {
         "job_id": job_id,
         "pipeline": req.pipeline,
         "title": req.title,
         "entry_file": entry_file,
+        "entry_script": "render_entry.py",
         "files": files,
         "generated_at": time.time(),
     }
     _write_json(intermediates / "manifest.json", manifest)
+
+    # Pre-build bundle.zip on disk and remove raw intermediates folder to save disk & RAM
+    bundle_zip = job_dir / "bundle.zip"
+    with zipfile.ZipFile(bundle_zip, mode="w", compression=zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for file_path in sorted(intermediates.rglob("*")):
+            if file_path.is_file():
+                arcname = file_path.relative_to(intermediates).as_posix()
+                zf.write(file_path, arcname=arcname)
+    shutil.rmtree(intermediates, ignore_errors=True)
 
 
 def _compute_eta_sec(started_at: float, progress: float, provided: float | None = None) -> float | None:
@@ -768,11 +995,11 @@ def download_bundle(
     expires: int = Query(...),
     nonce: str = Query(...),
     sig: str = Query(...),
-) -> StreamingResponse:
+) -> FileResponse:
     _verify_signature(job_id, expires, nonce, sig)
     job_dir = _safe_job_dir(job_id)
     status_file = job_dir / "status.json"
-    intermediates = job_dir / "intermediates"
+    bundle_zip = job_dir / "bundle.zip"
 
     if not status_file.is_file():
         raise HTTPException(status_code=404, detail="Job not found.")
@@ -782,17 +1009,8 @@ def download_bundle(
         raise HTTPException(status_code=403, detail="Invalid bundle nonce.")
     if meta.get("bundle_downloaded"):
         raise HTTPException(status_code=410, detail="One-time job bundle has already been downloaded.")
-    if not intermediates.is_dir():
+    if not bundle_zip.is_file():
         raise HTTPException(status_code=410, detail="Job bundle is no longer available.")
-
-    # Zip in memory then immediately mark used and delete server-side intermediates
-    mem = io.BytesIO()
-    with zipfile.ZipFile(mem, mode="w", compression=zipfile.ZIP_DEFLATED) as zf:
-        for file_path in sorted(intermediates.rglob("*")):
-            if file_path.is_file():
-                arcname = file_path.relative_to(intermediates).as_posix()
-                zf.write(file_path, arcname=arcname)
-    mem.seek(0)
 
     pipe = str(meta.get("pipeline", ""))
     meta["bundle_downloaded"] = True
@@ -802,15 +1020,22 @@ def download_bundle(
     meta["active_nodes"] = ["core", "venv", _pipeline_render_node(pipe)]
     meta["progress"] = max(float(meta.get("progress", 0.0)), 22.0)
     meta["updated_at"] = time.time()
-    meta["detail"] = "One-time bundle delivered; server copy removed."
+    meta["detail"] = "One-time bundle delivered; server copy removed after transfer."
     _write_json(status_file, meta)
-    shutil.rmtree(intermediates, ignore_errors=True)
 
-    headers = {
-        "Content-Disposition": f'attachment; filename="genanim-{job_id}.zip"',
-        "Cache-Control": "no-store",
-    }
-    return StreamingResponse(mem, media_type="application/zip", headers=headers)
+    def _delete_bundle() -> None:
+        try:
+            bundle_zip.unlink(missing_ok=True)
+        except OSError:
+            pass
+
+    return FileResponse(
+        path=bundle_zip,
+        media_type="application/zip",
+        filename=f"genanim-{job_id}.zip",
+        headers={"Cache-Control": "no-store"},
+        background=BackgroundTask(_delete_bundle),
+    )
 
 
 @app.post("/api/jobs/{job_id}/progress")
@@ -889,6 +1114,7 @@ def complete_job(
     meta["updated_at"] = time.time()
     _write_json(status_file, meta)
     shutil.rmtree(job_dir / "intermediates", ignore_errors=True)
+    (job_dir / "bundle.zip").unlink(missing_ok=True)
     with _RATE_LOCK:
         _LAST_PROGRESS_TS.pop(job_id, None)
     return _strip_private_meta(meta)

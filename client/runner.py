@@ -14,7 +14,9 @@ import json
 import os
 import shlex
 import shutil
+import stat
 import subprocess
+import sys
 import tempfile
 import urllib.error
 import urllib.request
@@ -50,6 +52,17 @@ def _safe_extract_zip(zip_path: Path, target_dir: Path) -> None:
             if root not in dest.parents and dest != root:
                 raise RuntimeError(f"Blocked unsafe zip entry: {member.filename}")
         zf.extractall(root)
+
+
+def _force_rmtree(path: Path) -> None:
+    """Remove a directory tree on Windows/POSIX even if files are marked read-only."""
+    def _on_err(func: Any, p: str, _exc: Any) -> None:
+        try:
+            os.chmod(p, stat.S_IWRITE)
+            func(p)
+        except OSError:
+            pass
+    shutil.rmtree(path, onerror=_on_err)
 
 
 def _check_tools() -> int:
@@ -160,9 +173,17 @@ def _render_job(args: argparse.Namespace) -> int:
         zip_path.unlink(missing_ok=True)
 
         temp_out = work_dir / "render_output.mp4"
+        manifest_path = work_dir / "manifest.json"
+        entry_script = ""
+        if manifest_path.is_file():
+            try:
+                entry_script = str(json.loads(manifest_path.read_text(encoding="utf-8")).get("entry_script", ""))
+            except (OSError, json.JSONDecodeError):
+                entry_script = ""
+
         if args.render_cmd:
             cmd_str = args.render_cmd.format(work_dir=str(work_dir), output=str(temp_out))
-            print("[2/4] Running local GPU render command...")
+            print("[2/4] Running custom local GPU render command...")
             report(
                 "Rendering video on user's GPU",
                 "Local Renderer & FFmpeg",
@@ -173,11 +194,27 @@ def _render_job(args: argparse.Namespace) -> int:
             proc = subprocess.run(shlex.split(cmd_str, posix=(os.name != "nt")), check=False)
             if proc.returncode != 0:
                 raise RuntimeError(f"Render command exited with code {proc.returncode}.")
-        else:
-            raise RuntimeError(
-                "No --render-cmd specified. Pass your local compiled renderer command "
-                "using placeholders {work_dir} and {output}."
+        elif entry_script and (work_dir / entry_script).is_file():
+            print(f"[2/4] Running bundled {active_pipeline} renderer on your GPU...")
+            report(
+                "Rendering video on user's GPU",
+                "Bundled Style Renderer & FFmpeg",
+                ["venv", "node", "ffmpeg", pipe_node],
+                60,
+                "Rendering frames locally inside isolated temp folder.",
             )
+            script_path = (work_dir / entry_script).resolve()
+            if work_dir.resolve() not in script_path.parents:
+                raise RuntimeError("Blocked unsafe entry_script path in manifest.json.")
+            proc = subprocess.run(
+                [sys.executable, str(script_path), "--work-dir", str(work_dir), "--output", str(temp_out)],
+                cwd=work_dir,
+                check=False,
+            )
+            if proc.returncode != 0:
+                raise RuntimeError(f"Bundled renderer exited with code {proc.returncode}.")
+        else:
+            raise RuntimeError("Job bundle is missing manifest entry_script and no --render-cmd was given.")
 
         if not temp_out.is_file():
             raise RuntimeError("Render finished but no MP4 was created at {output}.")
@@ -201,8 +238,8 @@ def _render_job(args: argparse.Namespace) -> int:
         print(f"ERROR: {detail}")
         return 1
     finally:
-        print("[4/4] Deleting temporary intermediate files from local disk...")
-        shutil.rmtree(temp_root, ignore_errors=True)
+        print("[4/4] Deleting temporary renderer & intermediate files from local disk...")
+        _force_rmtree(temp_root)
         if complete_url and api_key:
             try:
                 _http_json(
