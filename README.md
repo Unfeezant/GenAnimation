@@ -118,8 +118,9 @@ GenAnimation/
 
 ---
 
-## Licenses & Attribution
+## Credits & Licenses
 
-Third-party licenses, upstream attributions, and trademark disclaimers are stored in [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md) to keep the repository root clean.
+- **Powered by [Remotion](https://github.com/remotion-dev/remotion)** — used for programmatic video rendering, timelines, and transitions in the `2.5D(stickman)/` pipeline. *(Remotion is free for individuals and teams up to 3; see the Remotion License details in the link below.)*
+- Third-party licenses, upstream attributions, and trademark disclaimers are stored in [`docs/THIRD_PARTY_LICENSES.md`](docs/THIRD_PARTY_LICENSES.md) to keep the repository root clean.
 
 *Note: Roblox and Roblox Studio are trademarks of Roblox Corporation. This project is not affiliated with, endorsed by, or sponsored by Roblox Corporation.*
