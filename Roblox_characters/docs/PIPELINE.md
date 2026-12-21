@@ -14,8 +14,8 @@ We integrated both requested GitHub repos without mixing incompatible runtimes:
 ---
 
 ## Why This Split?
-- `29Sandesh/roblox-in-this-town` is a **knowledge skill + Roblox Studio MCP workflow** (no standalone code renderer). Roblox Studio is **not** connected on this machine.
-- `khushhhh-ux/roblox-shorts-engine` is a **complete self-contained Three.js engine** (`engine/`) with real Roblox outfits/faces, PBR normal-mapped materials, 29 pre-built rooms/towns, `msedge-tts` exact word-boundary voiceover, built-in `render.mjs` stills + board QC + MP4 encoding, and `audio/bg.mp3` + SFX mixing — **zero Roblox Studio or Blender needed**.
+- First is a **knowledge skill + Roblox Studio MCP workflow** (no standalone code renderer). Roblox Studio is **not** connected on this machine.
+- Second is a **complete self-contained Three.js engine** (`engine/`) with real Roblox outfits/faces, PBR normal-mapped materials, 29 pre-built rooms/towns, `msedge-tts` exact word-boundary voiceover, built-in `render.mjs` stills + board QC + MP4 encoding, and `audio/bg.mp3` + SFX mixing — **zero Roblox Studio or Blender needed**.
 
 ---
 
